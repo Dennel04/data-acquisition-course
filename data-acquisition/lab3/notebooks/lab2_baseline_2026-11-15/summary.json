@@ -1,0 +1,122 @@
+{
+  "inputs": {
+    "data-acquisition/lab2/data/pulses_2026-11-15.csv": "2865edf22cf90bf19a0f2f23b0eec479d48ffa889910854a33a5a1b34c81d795",
+    "data-acquisition/lab2/data/pulses_2026-11-15.csv.runs.jsonl": "b8708c084e0f5053bee9cbd730e6cf006ed6cc255a5f29151aa7a125d240e7eb",
+    "data-acquisition/lab2/notebooks/plan_2026-11-15.json": "ceee91970b387218395e3b22adf0617930a396f4e1139fb295731e3ef763d540"
+  },
+  "pressure": "Andmelehe mudel. Graafikutel muutus baasjoone suhtes.",
+  "scope": "Lab 2 pumba puhumisimpulsid",
+  "input_runs": 63,
+  "input_samples": 63063,
+  "retained_runs": 60,
+  "filter_samples": 5,
+  "sample_rate_hz": 100,
+  "samples": 60060,
+  "excluded": [
+    "1317e1fd07504975",
+    "4e34cf8a590f40ca",
+    "eccfa9c4827c4fbe"
+  ],
+  "groups": {
+    "raw": {
+      "raw": {
+        "n": 30,
+        "mean_base_std_kpa_s": 76.1538031887491,
+        "mean_plateau_std_kpa_s": 132.4374115223591,
+        "mean_base_pressure_std_kpa": 0.538522324029033,
+        "mean_plateau_pressure_std_kpa": 1.3865097501062686,
+        "mean_baseline_abs_kpa": 99.08562686300375,
+        "mean_plateau_abs_kpa": 341.8841909555994,
+        "mean_pulse_delta_kpa": 242.79856409259565,
+        "mean_pa_per_code": 141.939325829902,
+        "mean_snr_db": 45.96221198159795,
+        "mean_delay_ms": 0.0,
+        "median_delay_ms": 0.0,
+        "min_delay_ms": 0.0,
+        "max_delay_ms": 0.0
+      },
+      "mean5": {
+        "n": 30,
+        "mean_base_std_kpa_s": 15.22059132341411,
+        "mean_plateau_std_kpa_s": 23.129653363619465,
+        "mean_base_pressure_std_kpa": 0.24342205495377195,
+        "mean_plateau_pressure_std_kpa": 1.1146400296122043,
+        "mean_baseline_abs_kpa": 99.08562686300375,
+        "mean_plateau_abs_kpa": 341.8841909555994,
+        "mean_pulse_delta_kpa": 242.79856409259565,
+        "mean_pa_per_code": 141.939325829902,
+        "mean_snr_db": 45.96221198159795,
+        "mean_delay_ms": 20.043583522455943,
+        "median_delay_ms": 20.421714007240467,
+        "min_delay_ms": 9.633345204178578,
+        "max_delay_ms": 31.013484848485096
+      },
+      "median5": {
+        "n": 30,
+        "mean_base_std_kpa_s": 22.461833548337548,
+        "mean_plateau_std_kpa_s": 34.747381135441316,
+        "mean_base_pressure_std_kpa": 0.288654450739675,
+        "mean_plateau_pressure_std_kpa": 1.157986864177634,
+        "mean_baseline_abs_kpa": 99.08562686300375,
+        "mean_plateau_abs_kpa": 341.8841909555994,
+        "mean_pulse_delta_kpa": 242.79856409259565,
+        "mean_pa_per_code": 141.939325829902,
+        "mean_snr_db": 45.96221198159795,
+        "mean_delay_ms": 20.132896940936362,
+        "median_delay_ms": 20.000000000000018,
+        "min_delay_ms": 19.18189102564094,
+        "max_delay_ms": 23.901818181818246
+      }
+    },
+    "opamp": {
+      "raw": {
+        "n": 30,
+        "mean_base_std_kpa_s": 24.463016159058263,
+        "mean_plateau_std_kpa_s": 53.0917547013951,
+        "mean_base_pressure_std_kpa": 0.17471179552331317,
+        "mean_plateau_pressure_std_kpa": 0.6808998290468214,
+        "mean_baseline_abs_kpa": 99.08188799972767,
+        "mean_plateau_abs_kpa": 341.7126921303144,
+        "mean_pulse_delta_kpa": 242.6308041305868,
+        "mean_pa_per_code": 119.76130616897984,
+        "mean_snr_db": 51.518592417230884,
+        "mean_delay_ms": 0.0,
+        "median_delay_ms": 0.0,
+        "min_delay_ms": 0.0,
+        "max_delay_ms": 0.0
+      },
+      "mean5": {
+        "n": 30,
+        "mean_base_std_kpa_s": 4.810526140962395,
+        "mean_plateau_std_kpa_s": 9.540232622966556,
+        "mean_base_pressure_std_kpa": 0.08325835467319834,
+        "mean_plateau_pressure_std_kpa": 0.6165923007951194,
+        "mean_baseline_abs_kpa": 99.08188799972767,
+        "mean_plateau_abs_kpa": 341.7126921303144,
+        "mean_pulse_delta_kpa": 242.6308041305868,
+        "mean_pa_per_code": 119.76130616897984,
+        "mean_snr_db": 51.518592417230884,
+        "mean_delay_ms": 19.659740446530076,
+        "median_delay_ms": 20.45475936100938,
+        "min_delay_ms": 10.098249299719697,
+        "max_delay_ms": 30.82687661082506
+      },
+      "median5": {
+        "n": 30,
+        "mean_base_std_kpa_s": 7.6497123420007656,
+        "mean_plateau_std_kpa_s": 14.15794025418277,
+        "mean_base_pressure_std_kpa": 0.10056827854028828,
+        "mean_plateau_pressure_std_kpa": 0.6290389259901861,
+        "mean_baseline_abs_kpa": 99.08188799972767,
+        "mean_plateau_abs_kpa": 341.7126921303144,
+        "mean_pulse_delta_kpa": 242.6308041305868,
+        "mean_pa_per_code": 119.76130616897984,
+        "mean_snr_db": 51.518592417230884,
+        "mean_delay_ms": 20.002973968897855,
+        "median_delay_ms": 20.000000000000018,
+        "min_delay_ms": 19.954640522875877,
+        "max_delay_ms": 20.1345785440612
+      }
+    }
+  }
+}

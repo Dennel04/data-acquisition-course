@@ -10,15 +10,15 @@ Laboris 3 uurime, kuidas teha korduva suurusega vaigutilk ja peatada doseerimine
 
 Rõhuandur annab rõhule vastava pinge. AtomS3R loeb pinget arvuna ja logija seob proovid ajatemplitega. Filter vähendab müra, enne kui arvutame, kui kiiresti rõhk muutub. Kui mõõtmised annavad vea eristamiseks sobiva tunnuse, saab komparaator märgata selle läve ületamist ja tekitada protsessoris katkestuse (IRQ). Katkestus võimaldab reageerida põhitsükli järgmist lugemist ootamata. Tegelikku peatamisaega mõõdame klapi mähisel.
 
-## Praegune seis (14.11.2026)
+## Praegune seis (28.11.2026)
 
 | Valdkond | Seis |
 |---|---|
 | Varasemad päriskatsed | Lab 1-s kontrollis meeskond rõhuandurit, pumbajuhtimist ja klaasi tõstmist. Lab 2-s mõõtis meeskond LM358N katseskeemi potentsiomeetritega ning 25.10 rõhuanduriga. Need on varasemate seadistuste tulemused. |
-| Tarkvara | Nutikate Lahenduste ühises Atomi projektis on klapi ja UV olekumudel, sündmuste puhver ning native-testid. Lab 3 tilgalogija ja riistvaraliides on TODO. |
+| Tarkvara | Nutikate Lahenduste Atomi projektis on klapi ja UV olekumudel ning sündmuste puhver. [Offline-import](src/README.md#28112026--offline-import-ja-liidesekavand) seob salvestatud proovid piltidega ja loob kontrollitavad mõõtekandidaadid. Reaalaja logija ja riistvaraadapter on TODO. |
 | Ettevalmistus | Olemas on [mõõteleht](docs/bench_session.md), [BOM](docs/bom.md), [analüüsiplaan](notebooks/README.md) ja [andmemallid](data/README.md). LED-i, draiveri ja radiaatori read on ühises tellimistabelis; ost ja kättesaamine vajavad kinnitust. |
 | CAD ja printimise seis | Laud 1 on valmis: valge V2 ja kuus valget AtomS3R maketti. Kasutaja mõõtis üht V2 plaati ja üht maketti. Laud 2 (teine valge V2) on valmis; selle klaasitoe kõrgus on 0,6 mm. [Printimisjuhend](tilgaplaat/PRINT.md) · [Mõõtmised](tilgaplaat/measurements.md). |
-| Lab 3 füüsiline integratsioon | Tilga-, kaamera-, UV- ja robotikatsed on TODO. Klapi ja UV juhtimine, ohutu väljalülitus, doseerimine, kaamera mõõteskaala ja katkestuse viivitus ootavad päriskatseid. Teise V2 mõõdud ja sobivus on TODO. Kolmes Lab 3 CSV-s on ainult päised. |
+| Lab 3 füüsiline integratsioon | Tilga-, kaamera-, UV- ja robotikatsed on TODO. Klapi ja UV juhtimine, ohutu väljalülitus, doseerimine, kaamera mõõteskaala ja katkestuse viivitus ootavad päriskatseid. Teise V2 klaasivahe on mõõtmata. Lab 3 tilkade, paigutuse ja reaktsiooniaja mõõtetabelites on ainult päised. |
 
 ## Tõendid ja tulemused
 
@@ -26,6 +26,7 @@ Rõhuandur annab rõhule vastava pinge. AtomS3R loeb pinget arvuna ja logija seo
 |---|---|---|
 | Lab 1. Füüsiline mõõtmine | MPX5700AP väljund atmosfääril oli 0,85 V. Oma pumbakasti katses kasutas meeskond piire −60 ja −40 kPa; tavavõtmisel õnnestus 10/10 tõstmist. Need piirid ei ole Lab 3 doseerimisseaded. | [Andur ja arvutused](../lab1/docs/sensor_choice.md) · [Pumbakatse](../lab1/docs/pump_control.md) · [Tavavõtmise CSV](../lab1/data/lab1_pick10_fw3_02.10.26.csv) |
 | Lab 2. Füüsiline mõõtmine | 22. ja 24.10 katsed kasutasid potentsiomeetreid. 25.10 mõõtis meeskond rõhuanduri signaali **varasema LM358N astme ja 10 kΩ / 10 kΩ jaguriga**. Igas seerias on 1001 lugemit 10 ms sammuga. Vaakumis jäi alumine platoo 14–21 ADC koodi vahele: analoogaste küllastus, kuigi `adc_clipped` oli null. | [Mõõteprotokoll](../lab2/docs/bench_session.md#adc-mõõteseeriad) · [Pump väljas](../lab2/data/opamp_pump_off_test.csv) · [Vaakum](../lab2/data/opamp_vacum_test.csv) · [Ülerõhk](../lab2/data/opamp_pressure_test.csv) |
+| Lab 2 salvestiste offline-analüüs, 28.11 | 15.11 puhumiskatsest 30 `raw` ja 30 `opamp` jooksu, kokku 60 060 proovi. Viie proovi libisev keskmine on esialgne kandidaat. Pooliku haarde ja Lab 3 doseerimise kõverad on TODO. | [Meetod, numbrid ja graafikud](notebooks/README.md#28112026--labori-2-ajalooline-võrdlus) |
 | Arvutus ja simulatsioon | Võimenduse ja viitepinge arvutus ning Falstadi näide aitavad seletada ADC töövahemikku. Lab 3 komparaatori kohta on tööleht; Lab 2 näide ei tõenda Lab 3 skeemi. | [Lab 2 arvutused](../lab2/docs/opamp_design.md#võimenduse-arvutus) · [Falstadi näite eksport](../lab2/docs/falstad_first_version.txt) · [Lab 3 komparaatori plaan](docs/falstad/README.md) |
 | Tarkvaratestid | Ühekordse taimeri käivitamine eelneb väljundi lubamisele. UV käivitamine ja alarmi vabastamine vajavad uut kohalikku kinnitust. Sündmuste puhver säilitab lühikese komparaatorihäire ning töötleb seda enne ootel taimeriteadet. Testid kasutavad loogilisi väljundeid ja simuleeritud sündmusi. | [C++ mudel](https://github.com/Dennel04/smart-solutions-course/blob/5fc4fbf76653ef1a0e92037cb38ebd10012faf00/smart-solutions/lab2/firmware/src/core/actuator_model.cpp) · [Puhver](https://github.com/Dennel04/smart-solutions-course/blob/5fc4fbf76653ef1a0e92037cb38ebd10012faf00/smart-solutions/lab2/firmware/include/actuator_events.h) · [Mudeli testid](https://github.com/Dennel04/smart-solutions-course/blob/5fc4fbf76653ef1a0e92037cb38ebd10012faf00/smart-solutions/lab2/firmware/test/test_actuator_model/test_main.cpp) · [Sündmuste testid](https://github.com/Dennel04/smart-solutions-course/blob/5fc4fbf76653ef1a0e92037cb38ebd10012faf00/smart-solutions/lab2/firmware/test/test_actuator_events/test_main.cpp) |
 | Lab 3 CAD ja slaiss, 13.11 | Denys avaldas tilgaplaadi ja ekraanipoole mudeli CAD-i ning kahe laua prindifailid. Plaadi 0,6 mm padjandid on kavandatud mõõt; prinditud padjandite kõrgust tuleb mõõta. Mudeli mõõtude lähteandmed ei kinnita prinditud mudeli mõõte ega sobivust. | [CAD, STL ja 3MF](#nõutavad-väljundid) · [Laudade seis ja BGCODE](tilgaplaat/PRINT.md) |
@@ -63,10 +64,10 @@ AtomS3R → LED-draiver → 405 nm UV LED katte all
 Komparaator → AtomS3R katkestussisend (IRQ)
 ```
 
-- **Õhutee.** Iminapp on otse pumba harus. 3/2 klapp juhib ainult süstlaharu: voolu all ühendab klapp süstla pumbaga, vooluta lahutab süstla pumbast ja ühendab selle atmosfääriga. Rõhuanduri jaoks võrdleme teise Y-liitmiku asukohta enne klappi ja süstlaharus. Nõelventiili kaalume siis, kui lahtise iminapa õhukadu takistab rõhu hoidmist; mõõdame ka mõju imemisele. [Pumbajuhtimise plaan](docs/pump_control.md).
+- **Õhutee.** Iminapp on otse pumba harus. 3/2 klapp juhib ainult süstlaharu. Voolu all ühendab klapp süstla pumbaga, vooluta lahutab selle pumbast ja ühendab atmosfääriga. CAD V1 eeldab esialgu klappi laual. Y2 valik A enne klappi näeb ka iminapa ja pumba tööd. Valik B klapi ja süstla vahel näeb doseerimisrõhku vahetult ning on iminapa harust eraldatud. Otsus vajab mõlema asukoha rõhukõveraid ning voolikupikkuse, viivituse ja liikumisvaru kontrolli. Nõelventiil sõltub lahtise iminapa õhukaost ja mõjust imemisele. [Pumbajuhtimise plaan](docs/pump_control.md) · [CAD V1 ühendused](https://github.com/Dennel04/3d-printing-course/blob/87b1e0ed5b8501c1247ac9299c10f0a6ae3fa266/3d-print/lab3/docs/tool_layout.md#pneumaatika-teekond).
 - **Mõõteahel.** Lab 1 andur läks otse G5-le; Lab 2 katseskeemis oli vahel LM358N aste ja jagur. Dokumenteeritud Lab 2 skeemis puhverdas **LM358N teine kanal viitepinget**. Enne selle kanali kasutamist komparaatorina tuleb lahendada puhvri ülesanne ja kontrollida lõplikku skeemi. [Lab 2 ühendused](../lab2/docs/bench_session.md#katseskeemi-ühendused) · [Viitepuhvri üleandmine](../lab2/docs/opamp_v2_handoff_2026-10-25.md).
-- **Juhtimine.** AtomS3R loeb rõhusignaali ning peab juhtima klappi relee ja UV-lampi draiveri kaudu. Nutikate Lahenduste ühine Atomi projekt annab olekumudeli ja testid. Asjaosalised peavad kokku leppima käsud, lubatud kestused, GPIO tasemed ja alarmisündmuse vormingu. Mudel ja puhver vajavad eraldi riistvaraadapterit; puhver ei sobi otse ISR-i. UV ohutus vajab sõltumatut blokeeringut ja päris väljalülituse kontrolli. [Atomi liidese plaan](https://github.com/Dennel04/smart-solutions-course/blob/856fe7e86df09ce37abe7b29613425f90cbc6b96/smart-solutions/lab3/docs/atom_page.md) · [Püsivara ja logija plaan](src/README.md).
-- **Tööriist.** 3D printimise meeskonnaga tuleb kokku leppida klapi asukoht, voolikupikkus ja juhtmete teekond. Uue tööriista jaoks mõõdame samast flantsi referentsist neli nihet: iminapp, süstla otsik, UV-laik ja kaamera keskpunkt. Enne roboti katset tuleb kinnitada sobivus, koormus ja uued tööpunktid. [Tööriista paigutus](https://github.com/Dennel04/3d-printing-course/blob/2cec9c8058282a3d7fa94cb977e4abd9002db7b0/3d-print/lab3/docs/tool_layout.md) · [Neli nihet](https://github.com/Dennel04/3d-printing-course/blob/2cec9c8058282a3d7fa94cb977e4abd9002db7b0/3d-print/lab3/docs/tool_offsets.md).
+- **Juhtimine.** AtomS3R loeb rõhusignaali ning peab juhtima klappi relee ja UV-lampi draiveri kaudu. Nutikate Lahenduste ühine Atomi projekt annab olekumudeli ja testid. Asjaosalised peavad kokku leppima käsud, lubatud kestused, GPIO tasemed ja alarmisündmuse vormingu. Mudel ja puhver vajavad eraldi ISR-ohutut adapterit. UV ohutus vajab sõltumatut blokeeringut ja päris väljalülituse kontrolli. [Atomi liidese plaan](https://github.com/Dennel04/smart-solutions-course/blob/48bbf69f15c3a0e0a1159ac6b5972665f9e28af8/smart-solutions/lab3/docs/atom_page.md) · [Püsivara ja logija plaan](src/README.md).
+- **Tööriist.** 3D printimise meeskonnaga tuleb kokku leppida klapi asukoht, voolikupikkus ja juhtmete teekond. Uue tööriista jaoks mõõdame samast flantsi referentsist neli nihet: iminapp, süstla otsik, UV-laik ja kaamera keskpunkt. Enne roboti katset tuleb kinnitada sobivus, koormus ja uued tööpunktid. [CAD-kandidaat V1](https://github.com/Dennel04/3d-printing-course/tree/87b1e0ed5b8501c1247ac9299c10f0a6ae3fa266/3d-print/lab3/tool) · [Esialgsed nihked](https://github.com/Dennel04/3d-printing-course/blob/87b1e0ed5b8501c1247ac9299c10f0a6ae3fa266/3d-print/lab3/docs/tool_offsets.md).
 
 ## Kontrollnimekiri
 
@@ -98,7 +99,7 @@ TODO: täita päris töö käigus.
 - [Tilgamõõtmised](data/drops.csv), iga tilga algne rõhukõver, foto, mõõtkavapilt ja kontrollitud kontuuridega pilt; [paigutusmõõtmised](data/placement.csv).
 - [Andmeskeem ja ühikud](data/README.md), [analüüsiplaan](notebooks/README.md) ja [püsivara/logija plaan](src/README.md).
 - [Retsept](docs/recipe.md), [viivitused](docs/latency.csv), [BOM](docs/bom.md), [pumbajuhtimine](docs/pump_control.md) ja [füüsilise töö kontrollleht](docs/bench_session.md).
-- [Falstadi elav link, eksport ja skeemipilt](docs/falstad/README.md), [ostsilloskoobitõendid](docs/scope/README.md), elektriline skeem pildina ning füüsilise ahela foto: **TODO**.
+- [CircuitJS-is kontrollitud Falstadi kavand, eksport ja skeemipilt](docs/falstad/README.md). Lõplik elektriskeem, [ostsilloskoobitõendid](docs/scope/README.md) ning füüsilise ahela foto: **TODO**.
 - **Valge V2 tilgaplaat ja AtomS3 ekraanipoole mudel (13.11.26, CAD + slaiss):** ühine Fusioni fail [`tilgaplaat/src/da-lab3-tilgaplaat-atoms3-mudel.f3d`](tilgaplaat/src/da-lab3-tilgaplaat-atoms3-mudel.f3d) (parameetrid `dp_*`, `at_*`), STL [`tilgaplaat/stl/tilgaplaat.stl`](tilgaplaat/stl/tilgaplaat.stl), [`atoms3-mudel/stl/atoms3-mudel.stl`](atoms3-mudel/stl/atoms3-mudel.stl), 3MF [`tilgaplaat/3mf/`](tilgaplaat/3mf/).
   - Tilgaplaat: 4 × 4 Gridfinity (167,5 mm, standardne jalg), 5 × 5 tilka sammuga 32,5 mm; iga tilga peale oma klaas 30 × 30 × 1,2 mm, mida hoiavad nurgatihvtid (0,3 mm lõtk külje kohta); vahetükid = neli 0,6 mm padjandit klaasi servade keskel (õhk pääseb nurkadest välja). Mõõtkava: graveeritud ristid ±11 mm tilga keskpunktist (22 mm vahe), 0,6 mm laiad, 0,4 mm sügavad (täita musta markeriga). Rea 1 / veeru 1 nurga tihvt on 3 mm kõrgem. Padjandite tegelik kõrgus tuleb iga plaadi juures mõõta.
   - AtomS3 ekraanipoole CAD-mudel: välismõõt 24 × 24 mm ja kõrgus 12,8 mm, nurga R 3 mm, ekraani ava 17,8 mm → 45° faas → 16,2 mm, ekraan raamist 1,2 mm madalamal. Lähteandmed: M5Stacki STL `C123_AtomS3` ning 13.11.26 nihikumõõdud. Mudel on alt lahti, et see mahuks akumooduli tihvtidele. Ekraaniala soon on 15 mm ja skaala samm 2 mm. Ühe valge AtomS3R maketi parandatud füüsiline kõrgus on 12,9 mm (CAD-ist +0,1 mm), vt [mõõteleht](tilgaplaat/measurements.md).
@@ -159,7 +160,7 @@ Numbrid viitavad [kontrollnimekirja](#kontrollnimekiri) punktidele nende algses 
 
 Tõendid [mõõtelehel](docs/bench_session.md): ühendusskeem pildina, füüsilise ahela foto, süstlaharu rõhk vooluta, relee andmeleht ning ajastustabelid — kõik **TODO**. Ilma dioodita väljalülitustipu mõõtmine on lubatud ainult pärast ohutu protseduuri kooskõlastamist õppejõuga; seda pole tehtud.
 
-Õppejõu liidese näited, mitte meeskonna teostatud tulemus:
+Õppejõu liidese näited. [Meeskonna liidesekavand](src/README.md#da3-liides-smart-solutionsiga-ettepanek-mitte-kehtiv-protokoll) nõuab UV käivituseks ja alarmi vabastamiseks kohaliku nupu kinnitust.
 
 Arvuti → Atom:
 
@@ -181,15 +182,15 @@ Atom → arvuti:
 - Mõõta rõhk lahtise napaga ja kontrollida, kas pumba riba jõuab väljalülituseni. Doseerimisrõhk, süstla täituvus ja vooliku pikkus: **TODO**.
 - Õppejõu lähte-soovitus on **kõige peenem otsik, madal rõhk ja üle 100 ms impulss**; need pole meeskonna valitud retsept ega mõõtetulemused.
 - Valmistada hele PLA tilgaplaat prinditud mõõtkavaga. Paigutus 5 × 5: read on impulsi pikkused, veerud kordused; vähemalt viis pikkust × kümme kordust ehk vähemalt 50 tilka (kaks plaati põhisarjaks). Tilkade vahe valida esimesest katsest suurem kui suurim laik.
-- Klaas asetada mõõdetud kõrgusega prinditud vahetükkidele. Salvestada kõrgus ja mõõtemeetod; CAD/STL ning tegelik sobivus on TODO. Tilgad teha järjest, kõvendada plaat ja alles siis pildistada.
-- Kasutada tööriista **XIAO ESP32S3 Sense** kaamerat. Hoida stabiilne töökõrgus, kaamera risti plaadiga, fookus ja hajus/külgvalgus; UV on pildistamisel väljas. Kaamera flantsinihe tuleb [3D L3 nelja nihke dokumendist](https://github.com/Dennel04/3d-printing-course/blob/6068053f90d09fa301889ee4476e139a78dd82ad/3d-print/lab3/docs/tool_offsets.md), mitte vanast oletusest.
+- Klaas asetada V2 prinditud tugedele. Mõõdetud tugi on 0,6 mm. Kontrollida klaasi tegelik sobivus ja kihi kõrgus konkreetsel plaadil. [CAD/STL](#nõutavad-väljundid) · [V2 mõõdud](tilgaplaat/measurements.md). Tilgad teha järjest, kõvendada plaat ja alles siis pildistada.
+- Kasutada **XIAO ESP32S3 Sense** kaamerat. CAD V1-s on see J4 korpusel ja järgib J1, samal ajal kui otsik, napp ja UV pöörduvad flantsi R järgi. CAD-i projektsioon kehtib telgede joondusel. Mõõta pildi tegelik keskpunkt, vaateväli ja töökaugus, märkida J1/R ning sihttasapind. Hoida kaamera risti plaadiga, fookus ja hajusvalgus, UV pildistamisel väljas. [CAD V1 nihked](https://github.com/Dennel04/3d-printing-course/blob/87b1e0ed5b8501c1247ac9299c10f0a6ae3fa266/3d-print/lab3/docs/tool_offsets.md).
 - Leida terav töökõrgus katseliselt; igal seansil mõõtkavapilt, `mm/pixel` ning väikseima tilga läbimõõt pikslites. Segmenteerida laik ja joonistada leitud kontuur fotole tagasi kontrollimiseks.
 - Arvutada pindala `area_px × mm_per_pixel²` ühikus mm² ja ruumala `area_mm2 × layer_height_mm` ühikus µL (1 mm³ = 1 µL). Hinnata ühe piiripiksli mõju pindalale protsentides; mõõteviga peab olema uuritavast hajuvusest väiksem.
 - Iga `drop_id` siduda foto, kontuuripildi, mõõtkavapildi ning algse rõhukõveraga [drops.csv-s](data/drops.csv). Iga tilga nihikuga mõõtmine ei ole uus meetod.
 - Hinnata lineaarsust: kus suuruse ja impulsi seos paindub ja miks; eraldi arvutada `CV = standardhälve / keskmine` ning protsentides `100 × CV`.
 - Kontrollida esimest impulssi pärast pausi. Teine muutuja on teine otsik **või** rõhk, kolme impulsi pikkusega. Võrrelda rõhuplatoo ja kõvera pindala seost tilga suurusega.
 
-**Päris AtomS3 peale vaiku ei katsetata.** Mõõta nihikuga päris korpuse välismõõt, ekraani ava suurus/asukoht, raam ja ekraani sügavus raamist. Nende järgi kavandada õhuke prinditav ekraanipoole koopia, kontrastne ekraaniala ja sobivus hoidikusse; CAD-lähtefail ning STL: **TODO**. Katsetada vaiku, klaasi ja kõvendamist prinditud mudelil, mõõta kaamerapildilt laigu pindala ja nihe ekraani keskpunktist x/y millimeetrites ning servani jõudmine [placement.csv-s](data/placement.csv). Retsept [recipe.md-s](docs/recipe.md) kehtib alles päris katse järel.
+**Vaigukatseks kasutada prinditud ekraanipoole mudelit.** Olemas on [CAD ja STL](#nõutavad-väljundid), kuus prinditud mudelit ning [ühe mudeli mõõdud](tilgaplaat/measurements.md). Katsetada vaiku, klaasi ja kõvendamist prinditud mudelil, mõõta kaamerapildilt laigu pindala ja nihe ekraani keskpunktist x/y millimeetrites ning servani jõudmine [placement.csv-s](data/placement.csv). Retsept [recipe.md-s](docs/recipe.md) kehtib alles päris katse järel.
 
 **KAARDISTA ISE — mida sa päriselt kasutasid.**
 
@@ -207,7 +208,7 @@ Seejärel rakendada valitud meetodit kontrollitud Lab 2 pooliku haarde logile p�
 
 1. Falstad esmalt: valitud rõhu- või tuletisesignaal, komparaator ja hüsterees. Tavaline ning müraga tavaline tilk ei tohi lülitada, kinnine otsik peab lülitama. Takistid ja läved: **TODO**.
 2. Füüsiline ahel kasutab ülesande järgi **LM358N teist poolt**. Enne ümberühendamist lahendada Lab 2 viitepinge puhvri vajadus. Mõõta väljundi madal/kõrge pinge ja üleminekud **enne Atomi ühendamist**; kõrge tase ei tohi ületada 3,3 V ega konkreetse viigu kontrollitud lubatud piiri. Vajadusel arvutada ja mõõta sobiv jagur; LM358N toide ei tõenda väljundi sobivust.
-3. ISR-is ainult käsk klapi viivitamatuks vooluta viimiseks ja lipp. Relee/klapi mehaaniline vabastus pole sama kui GPIO muutus. Põhitsüklis ekraan, USB alarmisündmus ning alarmi lukustus; järgmist doseerimist ei lubata kuni `clear` käsuni.
+3. ISR-is ainult klapi viivitamatu vooluta viimine ja lipp. Põhitsüklis ekraan, USB-alarmisündmus ja alarmi lukustus. Uus doseerimine jääb blokeerituks, kuni komparaatori sisend on ohutu ja kasutaja vabastab alarmi kohaliku nupuga.
 4. Tühja süstla jaoks määrata normaalse tilga pärisandmetest oodatud platoo ja lubatud aeg. Kui rõhk selle ajaga platooni ei jõua, lukustada `empty` alarm. Väärtused **TODO**.
 5. Mõõta ostsilloskoobiga rõhu läve ületusest **mähise pinge** vabastuseni kümme korda IRQ-ga ja kümme korda polling'uga; korrata koormatud põhitsükliga. Tulemused [latency.csv-s](docs/latency.csv).
 6. Kinnine otsik ×10 ja tühi süstal ×10: tabamised; tavaline tilk ×30: valehäired. Kõik tulemused **TODO**.
@@ -234,7 +235,7 @@ python3 -B data-acquisition/lab1/src/python/analyze_run.py \
 cat "$lab3_demo/lab1-pump.txt"
 ```
 
-Kokkuvõttes näed ligikaudu 100 Hz proovivõttu, pumba 45,2% tööaja osakaalu ja kümne võtmise sündmusi. Need on Lab 1 logi tulemused. Lab 2 jaoks ava [mõõtmiste tabel ja olemasolev analüüsijuhend](../lab2/README.md#kiirstart-ilma-riistvarata). Lab 3 kohta näita [mudeli ja sündmuste teste](#tõendid-ja-tulemused) ning tühje andmemalle; päris tilgaandmeid ega valminud Lab 3 tilgaanalüsaatorit siin veel ei ole.
+Kokkuvõttes näed ligikaudu 100 Hz proovivõttu, pumba 45,2% tööaja osakaalu ja kümne võtmise sündmusi. Need on Lab 1 logi tulemused. Lab 3 offline-kontrolliks ava [Lab 2 rõhutuletise analüüs](notebooks/README.md#28112026--labori-2-ajalooline-võrdlus) ning [logija ja pilditöötluse testid](src/README.md#28112026--offline-import-ja-liidesekavand). Päris tilgaandmed on TODO.
 
 ## Kaitsmise juhend
 
@@ -264,10 +265,10 @@ Seitsme minutiga saad anda ülevaate ilma Atomi, pumba, roboti ja UV-lambita. Av
 
 | Kategooria | Punktid | Ettevalmistuse olek |
 |---|---:|---|
-| Tööfailid — püsivara taimeri/IRQ/alarmiga, logija, drops.csv, kõverad ja analüüs | 5 | Mallid; **TODO: kood ja päris andmed** |
-| Analüüs — käsk/GPIO/mähis, kaameraga tilga suurus ja hajuvus, spektrid, filter ja viivitus | 5 | **TODO: mõõtmised ja analüüs** |
+| Tööfailid — püsivara taimeri/IRQ/alarmiga, logija, drops.csv, kõverad ja analüüs | 5 | Offline-import ja analüsaator olemas. DA3 transport, adapter ja päris andmed on TODO. |
+| Analüüs — käsk/GPIO/mähis, kaameraga tilga suurus ja hajuvus, spektrid, filter ja viivitus | 5 | Lab 2 võrdlus olemas. Päris tilga-, vaakumi- ja ajastuskatsete analüüs on TODO. |
 | Prototüüp — vooluta süstal atmosfääri, retsept mudelil hoiab klaasi ega ulatu servani, õiged alarmid | 5 | **TODO: füüsilised katsed** |
-| Dokumentatsioon — README, päevik, retsept, latency.csv, Falstad, pump_control.md, BOM, AGENTS.md | 5 | Mallid; **TODO: tulemused ja tõendid** |
+| Dokumentatsioon — README, päevik, retsept, latency.csv, Falstad, pump_control.md, BOM, AGENTS.md | 5 | Päevik, BOM ja Falstadi kavand olemas. Lõplik retsept, viivitused ja füüsilised tõendid on TODO. |
 | **Kokku** | **20** | **TODO** |
 
 ## Arenduspäevik
@@ -303,6 +304,16 @@ Lisa ainult tegeliku töösessiooni järel uus sissekanne; olemasolevaid sisseka
 - Laud 1: valge V2 ja kuus maketti valmis. Esimese V2 mõõdud on 167,5 × 167,5 mm ja jalgadega umbes 9 mm. Kolm mõõdetud klaasituge olid 0,6 mm kõrgused, plaat istus ruudustikus stabiilselt. Üks valge AtomS3R makett mõõtis 24 × 24 × 12,9 mm, ekraanisüvend oli umbes 1,2 mm ja makett istus stabiilselt. Kasutaja parandas algse kõrgusnäidu 12,8 mm väärtuseks 12,9 mm. Vahe CAD-i kõrgusega (12,8 mm) on +0,1 mm.
 - Lisatud: [mõõteleht](tilgaplaat/measurements.md), [V1 prototüübi kirjeldus ja fotod](tilgaplaat/v1/README.md), [V2 ja makettide originaalfotod](tilgaplaat/photos/README.md). [Printimisjuhendis](tilgaplaat/PRINT.md) on mõlema laua seis.
 - Laud 2: teine valge V2 on valmis, klaasitoe kõrgus 0,6 mm. Teine V2: 167,5 × 167,5 mm, Gridfinity paigutus stabiilne; klaas liigub tihvtide vahel vabalt (vahe mõõtmata). Teise V2 foto ning tilga-, kaamera-, UV- ja robotikatsed on TODO.
+
+**28.11.2026 — offline-paketi integreerimine (Codex)**
+
+- Käivitasin 15.11 Lab 2 plaani kõigil 60 sobival puhumisjooksul (60 060 proovi). `opamp` baasjoone dP/dt standardhälve oli keskmiselt 24,46 kPa/s filtrita, 4,81 kPa/s viie proovi libiseva keskmisega ja 7,65 kPa/s mediaaniga. Filtrite mediaanviivitused olid 20,45 ja 20,00 ms. [Analüüs ja graafikud](notebooks/README.md#28112026--labori-2-ajalooline-võrdlus).
+- Läbisid 21 offline-testi, sh salvestisest paketi taastamine, pildikontuur ja komparaatori hüsterees. Riistvara ei kasutatud. [Offline-import](src/README.md#28112026--offline-import-ja-liidesekavand) · [komparaatori kavand](docs/falstad/README.md#28112026--eraldi-komparaatori-kavand).
+- Lahti: pooliku haarde ja Lab 3 doseerimise kõverad, lõplik filter ja läved, klapi/relee/UV/IRQ katsed, kaamera kalibratsioon, retsept ning kaitsmine.
+
+**28.11.2026 — Lab 3 offline-osa lõppkontroll**
+
+Võrdlesime lahendust ametliku ülesande, Nutikate Lahenduste olekumudeli ja 3D printimise CAD V1-ga. Lisasime alarmiga rõhukõvera impordi ning kalibreeritud kõvera analüüsi. Läbisid 23 offline-testi ja Lab 2 tulemused kordusid. Lahti jäid DA3 transpordi kokkulepe, riistvaraadapter ning doseerimise, kaamera ja IRQ katsed.
 
 ## Väljundid ja tulemused
 
