@@ -8,6 +8,8 @@ IRLZ34N lülitab 3/2 klapi alalisvoolumähist madalpoolelt. Kontrolli enne koost
 
 [Muudetav draw.io skeem](mosfet-circuit.drawio)
 
+29.11.2026 võrdlesin skeemi ja mõõteplaani õppejõu [ülesandega](../README.md). IRLZ34N-i avanemine 3,3 V paisupingega, vooluta õhutus, tegelikud voolud ja soojenemine vajavad stendikatset. 589,6 Ω kirjeldab mõõdetud klappi. Ühise püsivara MOSFET-i/PWM-i väljund on [sõltuvus](integration.md#ühine-püsivara).
+
 - Ühenda pais Atomi väljundiga läbi jadatakisti `R_G`. Takisti piirab paisu laadimisvoolu ja mõjutab servade kiirust. `R_PD` paisult MOSFET-i lähtele hoiab lüliti Atomi käivitumisel ja toite kadumisel suletuna. Märgi lõpliku skeemi juurde mõlema takisti valitud väärtus Ω ja valiku alus. Viik ning väärtused ootavad andmelehe- ja stendikontrolli.
 - Kaitsedioodi katood läheb mähise toite poolele ja anood neelu poolele. Vali diood mähise voolu, korduva PWM-i, lülituskiiruse, pöördpinge ja siirete järgi. Ahelal on ühine maa. Klapi toide ei tohi jõuda Atomi viigule.
 - Mõõda tegelik `V_GS`, sisselülitatud MOSFET-i `V_DS` ja korpuse temperatuur koormuse all. Paisu lävipingest üksi ei piisa 3,3 V juhtimise sobivuse kinnituseks. Kui avanemine, kaod või temperatuur kujunevad lubamatuks, peata katse ja vaata juhtaste juhendajaga üle. [IRLZ34N andmeleht ja tootja andmed](https://www.infineon.com/part/IRLZ34N)

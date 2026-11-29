@@ -40,7 +40,7 @@ Kolm CSV-d pärinevad ümberehitusele eelnenud `opamp` skeemist. 15.11 mõõtis 
 | [1 · Andur ja iseseisev pumbakast](data-acquisition/lab1/README.md) · lõpetatud | MPX5700AP otse G5-l, ACU2-B logi, oma pumbakasti katsed ja tähe edastus USB kaudu jaamale. Esitamise tähis on `data-acquisition-lab1`. | Falstadi müramudel ja tegelike logide [spektrianalüüs](data-acquisition/lab1/notebooks/lab1_spectra.ipynb). |
 | [2 · Operatsioonvõimendi](data-acquisition/lab2/README.md) · töös | Kolm mõõteseeriat esimese astmega ja 30 + 30 võrdlusimpulssi ümberehitatud astmega. | Falstadi näidisskeemid ja CSV analüsaator. AUTO-püsivara ADC eelvaade läbis tarkvaratestid. Selle versiooni riistvarakinnitus on lahtine. [Püsivara ja logija](data-acquisition/lab2/src/README.md#tarkvarakontroll). |
 | [3 · Tilk ja IRQ](data-acquisition/lab3/README.md) · töös | 14.11 mõõdeti prinditud V1 ja esimene V2 tilgaplaat ning üks AtomS3R makett. Teine V2 on samuti prinditud ja mõõdetud. Relee, tilga, kaamera, UV, katkestuse ja roboti katsed on ootel. [Mõõdud ja fotod](data-acquisition/lab3/tilgaplaat/measurements.md). | Jagatud Atomi projektis on klapi ja UV tarkvaramudel ning testid. Filtrite võrdlus ja riistvaraliides on plaanis. [Teostusplaan](data-acquisition/lab3/src/README.md). |
-| [4 · Masin, mis mõõdab ise](data-acquisition/lab4/README.md) · dokumentatsioon ette valmistatud | MOSFET-i võrdlus, automaatse tsükli ja kaamera valideerimine ning vähemalt 300 märgendatud päristsüklit on ootel. | [Kirje ettepanek](data-acquisition/lab4/docs/record.md) ootab meeskondade kinnitust. [Tsüklitabelis](data-acquisition/lab4/data/cycles.csv) on päis. [Teostusplaan](data-acquisition/lab4/src/README.md) · [Analüüsiplaan](data-acquisition/lab4/notebooks/README.md) |
+| [4 · Masin, mis mõõdab ise](data-acquisition/lab4/README.md) · kodune tarkvara testitud | MOSFET-i võrdlus, automaatse tsükli ja kaamera valideerimine ning vähemalt 300 märgendatud päristsüklit on ootel. | [Kirje ettepanek](data-acquisition/lab4/docs/record.md) ootab meeskondade kinnitust. [Tsüklitabelis](data-acquisition/lab4/data/cycles.csv) on päis. [Failipõhine tarkvara](data-acquisition/lab4/src/README.md) · [Analüüsi käsud](data-acquisition/lab4/notebooks/README.md) |
 
 ## Süsteemi arhitektuur
 
@@ -64,9 +64,9 @@ Lab 2 haru kujutab 25.10 mõõteskeemi. Lab 2 logija kogub mõõteandmeid, pumba
 | Asukoht | Sisu |
 | --- | --- |
 | [`data-acquisition/`](data-acquisition/) | Laborid `lab1/` kuni `lab4/`. Iga labori README-s on kontrollnimekiri, tulemused või nende seis ja arenduspäevik. |
-| `src/` | Atomi püsivara ja Pythoni logijad. Lab 3 ja Lab 4 kaustades on teostusplaanid. |
+| `src/` | Atomi püsivara ja Pythoni logijad. Lab 3 ja Lab 4 kaustades on ka failipõhine töötlus. |
 | `data/` | Algsed mõõte- ja sündmuslogid. Lab 3 ning Lab 4 CSV-d on päiseridadega mallid. Lab 4-s on eraldi kohad rõhukõveratele ja kaamerapiltidele. |
-| `notebooks/` | Lab 1 Jupyteri märkmik, Lab 2 analüüsijuhend ning Lab 3 ja Lab 4 analüüsiplaanid. |
+| `notebooks/` | Lab 1 Jupyteri märkmik, Lab 2 analüüsijuhend ning Lab 3 ja Lab 4 failipõhine analüüs. |
 | `docs/` | Skeemid, mõõteprotokollid, arvutused, komponendiloendid ja katseplaanid. |
 | [`study-ru/`](study-ru/README.md) | Ülesannete mitteametlikud venekeelsed tõlked ja õppemärkmed. |
 

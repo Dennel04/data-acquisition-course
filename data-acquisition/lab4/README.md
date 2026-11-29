@@ -8,9 +8,9 @@ Robot doseerib vaiku tilgaplaadile. Programm mõõdab tilga pildilt ja salvestab
 
 15.11.2026 kontrollitud GitHubi `main` failide blob SHA-d on vastavalt `0c34e4df5b4536c23afba305cd6cf912676fe417` ja `449c6f6cad3bfc179c92bb8fade10e05bb43e3a0`. Kokkuvõtte viis tööosa, tähtajad ja hindamine kattuvad täistekstiga. Täistekst täpsustab ohutust, kontrollkatseid ja esitatavaid mõõtarve.
 
-## Seis 15.11.2026
+## Seis 29.11.2026
 
-Valmis on katse- ja teostusplaanid, skeemi kavand ning päiserida. Kirje kuju on kooskõlastamisel. Lab 4 püsivara, automaatne doseerimine ja mõõtmine, mudeli sobitamine, riistvarakatsed ning andmebaasi ülekanne on ootel. [Tsükliandmete mall](data/cycles.csv) · [Teostusplaan](src/README.md)
+**IMPLEMENTED / SOFTWARE-TESTED.** Failipõhine pildimõõtmine, tsükliadapter, regressioon, tagasiside ja analüüs töötavad sünteetilistes katsetes. Nutikate Lahenduste olemasoleva validaatori, püsipuhvri ja vastuvõtjaga kontrolliti ajutises SQLite’is kirjeid ja kordustarnet. Kirje kuju on kooskõlastamisel. **PENDING.** Laboris ootavad ühine füüsiline töövoog, kaamera ja kaaluga valideerimine, mudeli sobitamine pärisandmetel, regulaatori häälestamine ja andmekogumine. [Tsükliandmete mall](data/cycles.csv) · [Tarkvara ja käivitamine](src/README.md)
 
 | Sisend | Mida saab kasutada ja mis vajab kinnitust |
 | --- | --- |
@@ -28,16 +28,16 @@ Iga rida vastab õppejõu täisteksti ühele kohustuslikule punktile. Lisa valmi
 | --- | --- | --- |
 | 1 | Klappi lülitab relee asemel MOSFET. Kaitsediood on paigas ja vooluta on süstal atmosfääri ühendatud. | [IRLZ34N, paisu- ja allatõmbetakisti, diood](docs/mosfet.md#skeemi-kavand) · [Pneumaatika](docs/pump_control.md). Kavand valmis, koostamine ja ohutu oleku füüsiline kontroll ootel. |
 | 2 | MOSFET-i lülitusaeg, lühim tilk ja mähise vool on mõõdetud ja relee tulemustega kõrvutatud. | [Mõõteplaan ja võrdlustabel](docs/mosfet.md#relee-ja-mosfet-i-võrdlus). Mõlema lüliti võrdlusmõõtmised, servad, põrge ja PWM-i katsed ootel. |
-| 3 | Kirje kuju on Nutikate Lahendustega kokku lepitud ja `docs/record.md`-s kirjas. | [Kirje ettepanek](docs/record.md). Osapoolte kinnitus ootel. |
-| 4 | Üks tsükkel läbib automaatselt doseerimise, pildistamise, mõõtmise ja kirjete salvestamise. | [Tsükli sammud ja aeg](docs/experiment_plan.md#automaatne-tsükkel). Klaasiringluse kontroll ja tervikkatse ootel. |
-| 5 | Automaatne kaameramõõtmine on võrreldud Lab 3 üle vaadatud piltide ja sõltumatu tilgaplaadi kaalumisega. Mõlemad erinevused on protsentides. | [Kaks valideerimist](docs/measurement_validation.md). Lab 3 võrdluspildid, kaalumised ja veanäited ootel. |
-| 6 | Pindala mudel arvestab impulssi, rõhku ja otsikut. Proovitud on vähemalt kaks mudelikuju ja süstla täidetus. Viga kontrollandmetel on protsentides. | [Regressioon ja kontrollandmed](docs/model_and_feedback.md#mudeli-sobitamine-ja-kontroll). Mõõteandmed, sobitamine ja mudelivalik ootel. |
-| 7 | Tagasiside muudab impulssi mõõdetud pindala ja sihi järgi ning järgib impulsi ülempiiri. | [P-regulaator ja piirid](docs/model_and_feedback.md#tagasiside-ja-impulsi-piirid). Piiride mõõtmine, `k` katsed ja teostus ootel. |
-| 8 | Kolm juhtimisviisi kõrvuti, 100 tilka igaühes. Süstlavahetuse järel on mõõdetud tilkade arv sihini. | [Kolme viisi võrdlus](docs/model_and_feedback.md#kolme-juhtimisviisi-võrdlus). 3 × 100 tilka ja taastumiskatsed ootel. |
-| 9 | Vähemalt 300 päristsüklit tähistega `normal`, `blocked` või `empty`. Süstalt kaalutakse iga 25 tsükli järel. | [Juhuslikustatud katseseeria](docs/experiment_plan.md#labori-5-andmeseeria). Tsüklid, kaalud ja märgendid ootel. |
-| 10 | Andmestik asub `data/cycles.csv`, `data/curves/`, `data/images/` ja Nutikate Lahenduste andmebaasis. | [CSV päis](data/cycles.csv) · [Kõverad](data/curves/) · [Pildid](data/images/) · [MQTT ja andmebaas](docs/integration.md#andmetee-ja-kordussaatmine). Failides on 0 mõõterida. Andmeedastus ja vähemalt 300 kirje kontroll andmebaasis on ootel. |
-| 11 | 27.11 tellimus on `docs/bom.md`-s. | [Inventuur ja tellimuse tööleht](docs/bom.md). Riiuliseis, kogused ja Moodle'i kanne ootel. |
-| 12 | Täidetud repo ja arenduspäevik. Esitamisel tag `data-acquisition-lab4`. | [Arenduspäevik](#arenduspäevik) · [Kaitsmine](#hindamine-ja-kaitsmine). Dokumentatsioon alustatud. Töötavad väljundid, katsetulemused ja esitamise tag ootel. |
+| 3 | Kirje kuju on Nutikate Lahendustega kokku lepitud ja `docs/record.md`-s kirjas. | [Kirje ettepanek](docs/record.md). 27 välja ja kanooniline JSON läbivad ühise validaatori. Osapoolte kinnitus ootel. |
+| 4 | Üks tsükkel läbib automaatselt doseerimise, pildistamise, mõõtmise ja kirjete salvestamise. | [Tsükli sammud ja aeg](docs/experiment_plan.md#automaatne-tsükkel). Failipõhine mõõtmine ja kirje testitud virtuaalse töövooga. Füüsiline tervikkatse ning klaasiringlus ootel. |
+| 5 | Automaatne kaameramõõtmine on võrreldud Lab 3 üle vaadatud piltide ja sõltumatu tilgaplaadi kaalumisega. Mõlemad erinevused on protsentides. | [Kaks valideerimist](docs/measurement_validation.md). Automaatne mõõtja ja mõlemad võrdlusarvutused testitud. Üle vaadatud võrdluspildid, kaalumised ja päris veanäited ootel. |
+| 6 | Pindala mudel arvestab impulssi, rõhku ja otsikut. Proovitud on vähemalt kaks mudelikuju ja süstla täidetus. Viga kontrollandmetel on protsentides. | [Regressioon ja kontrollandmed](docs/model_and_feedback.md#mudeli-sobitamine-ja-kontroll). Neli regressioonivarianti, kontrollrühmad ja pöördmudel testitud sünteetiliste andmetega. Pärismudeli kordajad ootel. |
+| 7 | Tagasiside muudab impulssi mõõdetud pindala ja sihi järgi ning järgib impulsi ülempiiri. | [P-regulaator ja piirid](docs/model_and_feedback.md#tagasiside-ja-impulsi-piirid). Kolm juhtimisviisi ja peatustingimused testitud. Füüsilised piirid ning `k` katse ootel. |
+| 8 | Kolm juhtimisviisi kõrvuti, 100 tilka igaühes. Süstlavahetuse järel on mõõdetud tilkade arv sihini. | [Kolme viisi võrdlus](docs/model_and_feedback.md#kolme-juhtimisviisi-võrdlus). Võrdlusstatistika, graafik ja taastumise arvutus testitud. 3 × 100 tilka ja taastumiskatsed ootel. |
+| 9 | Vähemalt 300 päristsüklit tähistega `normal`, `blocked` või `empty`. Süstalt kaalutakse iga 25 tsükli järel. | [Juhuslikustatud katseseeria](docs/experiment_plan.md#labori-5-andmeseeria). Juhuslikustatud plaani generaator ja kaalumise ajakava testitud. Päristsüklid, kaalud ja märgendid ootel. |
+| 10 | Andmestik asub `data/cycles.csv`, `data/curves/`, `data/images/` ja Nutikate Lahenduste andmebaasis. | [CSV päis](data/cycles.csv) · [Kõverad](data/curves/) · [Pildid](data/images/) · [MQTT ja andmebaas](docs/integration.md#andmetee-ja-kordussaatmine). CSV/JSON, failiräsid, kordustarne ning SQLite’i eksport kontrollitud sünteetiliselt. Pärisandmete failides on 0 mõõterida. Vähemalt 300 päriskirjet ootel. |
+| 11 | 27.11 tellimus on `docs/bom.md`-s. | [Inventuur ja tellimuse tööleht](docs/bom.md). 27.11 tähtaeg on möödas. Tellimuse täitmine ja kogused vajavad tõendit. |
+| 12 | Täidetud repo ja arenduspäevik. Esitamisel tag `data-acquisition-lab4`. | [Arenduspäevik](#arenduspäevik) · [Kaitsmine](#hindamine-ja-kaitsmine). Repo, failipõhine tarkvara ja päevik uuendatud. Füüsilised tulemused ja esitamise tag ootel. |
 
 ## Tööjärjekord
 
@@ -73,3 +73,14 @@ Lisa iga töösessiooni järel uus sissekanne. Märgi kuupäev ja osalejad, teht
 
 - Võrdlesin õppejõu täisteksti ja kokkuvõtet, sidusin 12 kontrollpunkti tööfailidega ning kontrollisin varasemate laborite mõõteandmeid ja seotud kursuste materjale.
 - Valmistasin ette kirje ettepaneku ja päisega CSV. Lab 4 mõõteridu on 0. Järgmisena kinnitavad meeskonnad kirje kuju ja teevad inventuuri ning katsed.
+
+**29.11.2026 · võrguühenduseta tarkvara (Codex)**
+
+- Lisasin Lab 3 mõõtja ümber kvaliteedikontrolli ning rakendasin tsükliadapteri, regressiooni, P-regulaatori, juhuslikustatud katseplaani ja failipõhise analüüsi.
+- Lab 3 läbis 23 regressioonitesti ja Lab 4 läbis 19 testi. Smart Solutionsi tegelik validaator ja ajutine SQLite kinnitasid 27 välja, algfailide räsid ning kordustarne. Ilma kõrvalreputa läbis Lab 4 14 testi ja jättis viis integratsioonitesti vahele. [Käivitusjuhis](src/README.md#käivita-failidelt)
+- Pärisandmete tabelis on ainult päis. Järgmine töö on kinnitada ühine pärissündmuse liides, mõõta klapiahel ja kalibreerida kaamera ning teha valideerimise piloot.
+
+**29.11.2026 · avaldamiseelne tarkvarakontroll (Codex)**
+
+- Kontrollisin õppejõu 12 punkti. Regulaator jätab sama tsükli kordusel ja kalibreeritud rõhuta tavatsüklil järgmise impulsi andmata. Mudel kontrollib seadistuste ühist õppepiirkonda. Taastumise loendus arvestab ka sõltumatult kinnitatud tilka, mille pindala jäi mõõtmata.
+- Lab 3 läbis 23 testi. Lab 4 läbis 21 testi koos Nutikate Lahenduste validaatori, puhvri ja vastuvõtjaga. Iseseisvalt läbis Lab 4 15 testi ja jättis kuus integratsioonitesti vahele. Füüsilise katse tõendid on ootel.

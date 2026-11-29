@@ -47,9 +47,10 @@ data-acquisition/
     docs/        <- recipe, BOM, pump-control update, Falstad, bench, and oscilloscope evidence
   lab4/
     README.md    <- Estonian checklist, status, evidence links, and devlog
-    src/         <- plans and future firmware, cycle, vision, model, and feedback files
+    src/         <- võrguühenduseta tsükliadapter, pildimõõtmine, mudel ja tagasiside
     data/        <- cycles.csv, curves/, images/
-    notebooks/   <- offline validation, model comparison, and dataset analysis
+    notebooks/   <- failipõhine valideerimine ja andmeanalüüs
+    tests/       <- sünteetilised katsed ja ühise kirje ühilduvus
     docs/        <- record.md, circuit and scope evidence, pump_control.md, integration, tests, and bom.md
 study-ru/
   lab1-translation.md   <- personal Russian translation, NOT part of the graded submission

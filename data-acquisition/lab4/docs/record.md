@@ -44,3 +44,9 @@
 - Kinnita olukord enne andmekirje avaldamist, kui sõltumatu tõend on kättesaadav. Hilisem parandus vajab tõendiga paranduskannet ja kokkulepitud andmebaasitoimingut. Võtme korduv saatmine säilitab algse sisu.
 
 **Enne esimest tsüklit kinnitada:** väljade nimed, ühikud ja tühjad väärtused, võti ja andmete ajatsoon, rõhu võrdlusaken, failide säilitus ja ligipääs, paranduste kord ning MQTT ja andmebaasi kinnituse kuju. Kirjuta kinnitajad, kuupäev ja ühise versiooni viide siia. [Integratsioon](integration.md)
+
+## Praegune Smart Solutionsi profiil
+
+Adapter kasutab olemasolevat valideerimist ja kanoonilist JSON-i (sama 27 välja ja UTC kuue kümnendkohaga). `pulse_ms` on positiivne täisarv. `aborted` võib jätta käsu, kestuse ja failid tühjaks. Lõpetatud kirjel peab olema rõhukõvera viide, pildi viide võib puududa olekus `not_measured`. Mõõdetud rõhk ja kaalumata süstla mass võivad puududa. Sihtpindala, otsik ja rõhusiht peavad olema teada ka katkestatud kirjel. Märgendi puhul on allikas ja `label_ref` kohustuslikud.
+
+Kirjeldus lubab pildi manifesti, kuid praegune validaator aktsepteerib kirje `image` väljal ainult ühe JPEG-i teed. SHA-256 failimanifest liigub koos kirjega eraldi. Seansi kalibratsioon, otsuse olek, süstla tunnus ning füüsilise tõendi viited jäävad analüüsi tööfailidesse. Ühiseid välju ega tühiväärtuste kokkulepet siin ei muudeta. [Validaator](https://github.com/Dennel04/smart-solutions-course/blob/b0f22ef1e94f52304eb5b217d60ecf9f5c341f79/smart-solutions/lab4/src/record.py)

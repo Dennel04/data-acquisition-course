@@ -1,5 +1,7 @@
 # Inventuur ja tellimus 27.11.2026
 
+29.11.2026 seisuga on tellimise tähtaeg möödas. Siinses repos puudub Lab 4 tellimuse esitamise kinnitus.
+
 Esimesel päeval kasuta riiulil olevaid osi. Õppejõud nimetab oma sisendina IRLZ34N-i, INA219, 0,22 Ω / 1 W takistid, vaiguga täidetud süstlad ja 0,01 g kaalu. Kinnita kohapeal nende kättesaadavus ja kogus. Ühelgi real pole kinnitatud ostukogust.
 
 | Osa või vahend | Kontroll ja võimalik tellimisvajadus |
