@@ -16,8 +16,6 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass
 
-import requests
-
 
 class GripError(RuntimeError):
     pass
@@ -45,16 +43,18 @@ def approach_and_grip(
     creep_ramp_s: float = 0.3,
     attach_timeout_s: float = 4.0,
     log=print,
+    *,
+    transport,
 ) -> GripResult:
     url = url.rstrip("/")
 
     def post(path, body=None):
-        r = requests.post(url + path, json=body or {}, timeout=3).json()
+        r = transport.post(url + path, json=body or {}, timeout=3).json()
         if not r.get("ok"):
             raise GripError(f"{path}: {r}")
 
     def status():
-        return requests.get(url + "/api/status", timeout=3).json()
+        return transport.get(url + "/api/status", timeout=3).json()
 
     def fault(st):
         if st.get("error"):

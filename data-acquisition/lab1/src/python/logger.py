@@ -28,6 +28,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import queue
 import threading
 import time
@@ -42,24 +43,26 @@ WATCHDOG_TIMEOUT_S = 0.5  # README part 4: 500ms
 
 @dataclass
 class Args:
-    port: str
+    port: str | None
     baud: int
     csv_out: Path
     mg400_url: str
     mode: str  # "suction" | "blow" | "off"
-    on_kpa: float
-    off_kpa: float
-    min_off_ms: int
+    on_kpa: float | None
+    off_kpa: float | None
+    min_off_ms: int | None
     max_cycles_per_min: int
     dry_run: bool
     duration: float
     zero: bool
     station: str | None = None
+    capture_only: bool = False
+    replay: Path | None = None
 
 
 def parse_args() -> Args:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--port", required=True, help="e.g. COM5")
+    p.add_argument("--port", help="local USB port for capture, e.g. COM5")
     p.add_argument("--baud", type=int, default=115200)
     p.add_argument("--csv-out", type=Path, default=Path("data/lab1_log.csv"))
     p.add_argument("--mg400-url", default="http://127.0.0.1:8000")  # not localhost: Windows tries IPv6 first, +200 ms per call
@@ -68,16 +71,14 @@ def parse_args() -> Args:
     # part 4's "five numbers", minus atmospheric which sensor.h handles on
     # the firmware side) -- pass in what YOUR team measured, don't reuse
     # placeholders across teams/sensors.
-    p.add_argument("--on-kpa", type=float, required=True)
-    p.add_argument("--off-kpa", type=float, required=True)
-    p.add_argument("--min-off-ms", type=int, required=True)
+    p.add_argument("--on-kpa", type=float)
+    p.add_argument("--off-kpa", type=float)
+    p.add_argument("--min-off-ms", type=int)
     p.add_argument("--max-cycles-per-min", type=int, default=0)
-    p.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="skip MG400 HTTP calls; useful for part-2-only sanity logging "
-        "before the robot/pump box is even wired in.",
-    )
+    modes = p.add_mutually_exclusive_group()
+    modes.add_argument("--dry-run", action="store_true", help="validate arguments or replay a local file offline")
+    modes.add_argument("--capture-only", action="store_true", help="receive USB telemetry without commands")
+    p.add_argument("--replay", type=Path, help="local JSONL input for --dry-run; report the number of valid rows")
     p.add_argument("--duration", type=float, default=0,
                    help="stop cleanly (Atom stop + pump off) after this many seconds; 0 = until Ctrl+C")
     p.add_argument("--zero", action="store_true",
@@ -86,6 +87,17 @@ def parse_args() -> Args:
                    help="Smart Solutions station URL, e.g. http://127.0.0.1:5000: forward the "
                         "Atom's letter lines there (merged Atom firmware, USB letter channel)")
     a = p.parse_args()
+    if a.replay is not None and not a.dry_run:
+        p.error("--replay requires --dry-run")
+    if not math.isfinite(a.duration) or a.duration < 0:
+        p.error("--duration must be finite and non-negative")
+    if a.capture_only:
+        if not a.port or "://" in a.port:
+            p.error("--capture-only requires a local serial port")
+        if a.zero or a.station is not None or a.mode != "off":
+            p.error("--capture-only accepts no Atom commands or Station forwarding")
+    elif not a.dry_run and (not a.port or None in (a.on_kpa, a.off_kpa, a.min_off_ms)):
+        p.error("live options require --port, --on-kpa, --off-kpa and --min-off-ms")
     return Args(
         port=a.port,
         baud=a.baud,
@@ -100,6 +112,8 @@ def parse_args() -> Args:
         duration=a.duration,
         zero=a.zero,
         station=a.station,
+        capture_only=a.capture_only,
+        replay=a.replay,
     )
 
 
@@ -149,60 +163,85 @@ class Mg400Pump:
     nobody read the Atom, the watchdog saw silence and forced the pump off,
     over and over. Reading the Atom must never wait on the network."""
 
-    def __init__(self, base_url: str, dry_run: bool):
+    def __init__(self, base_url: str, dry_run: bool, *, transport=None):
+        if not dry_run and transport is None:
+            raise ValueError("pump requires an authorised gateway transport")
         self.base_url = base_url.rstrip("/")
         self.dry_run = dry_run
         self._want: str | None = None
-        self._sent: str | None = None
-        self._force = False
+        self._request = 0
+        self._settled = 0
+        self._acknowledged = False
+        self._faulted = False
         self._cond = threading.Condition()
-        self._session = requests.Session()
+        self._session = transport
         threading.Thread(target=self._sender, daemon=True, name="pump-sender").start()
 
     def set_mode(self, mode: str, force: bool = False) -> None:
         """mode: 'suck' | 'blow' | 'off' (mg400-base's own vocabulary --
         note this differs from the Atom's 'suction'/'blow'/'off', translate
         at the call site, don't blur the two). Non-blocking."""
+        if mode not in {"suck", "blow", "off"}:
+            raise ValueError("invalid pump mode")
         with self._cond:
-            if mode == self._want and not force:
-                return  # don't spam the HTTP API every 10ms for no change
-            self._want = mode
-            self._force = self._force or force
-            self._cond.notify()
+            if self._faulted and mode != "off":
+                return
+            if mode != self._want or force:
+                self._queue(mode)
 
-    def flush(self, timeout: float = 3.0) -> bool:
-        """Wait until the newest wanted state has been sent (e.g. 'off' on exit)."""
-        end = time.monotonic() + timeout
+    def _queue(self, mode: str) -> None:
+        self._want = mode
+        self._request += 1
+        self._cond.notify_all()
+
+    def trip(self) -> None:
+        """Latch OFF for this session. Fresh telemetry cannot reauthorise it."""
         with self._cond:
-            while (self._sent != self._want or self._force) and time.monotonic() < end:
-                self._cond.wait(0.05)
-            return self._sent == self._want
+            if not self._faulted:
+                self._faulted = True
+                self._queue("off")
+
+    def flush(self, timeout: float = 3.0, *, expected_mode: str | None = None) -> bool:
+        """Wait for an acknowledgement of this command generation."""
+        with self._cond:
+            if expected_mode is not None and self._want != expected_mode:
+                return False
+            request = self._request
+            self._cond.wait_for(
+                lambda: self._settled == request or self._request != request,
+                timeout=timeout,
+            )
+            return self._request == self._settled == request and self._acknowledged
 
     def _sender(self) -> None:
         while True:
             with self._cond:
-                while self._want == self._sent and not self._force:
-                    self._cond.wait()
-                mode, self._force = self._want, False
-            self._post(mode)
+                self._cond.wait_for(lambda: self._settled != self._request)
+                request, mode = self._request, self._want
+            acknowledged = self._post(mode)
             with self._cond:
-                self._sent = mode
+                self._settled = request
+                self._acknowledged = acknowledged
+                if not acknowledged:
+                    self._faulted = True
+                    if self._want != "off":
+                        self._queue("off")
                 self._cond.notify_all()
 
-    def _post(self, mode: str) -> None:
+    def _post(self, mode: str) -> bool:
         if self.dry_run:
-            print(f"[dry-run] would POST /api/pump mode={mode}")
-            return
+            print(f"[dry-run] would request pump mode={mode}")
+            return True
         try:
-            r = self._session.post(f"{self.base_url}/api/pump", json={"mode": mode}, timeout=1.0)
-            r.raise_for_status()
-            body = r.json()
-            if not body.get("ok", False):
-                print(f"[mg400] pump command rejected: {body}")
-        except requests.RequestException as exc:
-            # the watchdog upstream exists for exactly this kind of fault --
-            # log it; the next change (or a forced off) is sent right after
-            print(f"[mg400] request failed: {exc}")
+            reply = self._session.post(
+                f"{self.base_url}/api/pump", json={"mode": mode},
+                timeout=1.0, allow_redirects=False,
+            )
+            reply.raise_for_status()
+            body = reply.json()
+            return reply.status_code == 200 and isinstance(body, dict) and body.get("ok") is True
+        except (requests.RequestException, ValueError):
+            return False
 
 
 def open_atom(port: str, baud: int) -> serial.Serial:
@@ -249,6 +288,42 @@ def stamp() -> str:
     return time.strftime("%H:%M:%S") + f".{int(time.time() * 1000) % 1000:03d}"
 
 
+TELEMETRY_HEADER = ("t_ms", "adc", "p_kpa", "pump")
+
+
+def decode_line(raw):
+    try:
+        msg = json.loads(raw)
+    except (ValueError, RecursionError):
+        return None
+    return msg if isinstance(msg, dict) else None
+
+
+def telemetry_row(msg):
+    if not isinstance(msg, dict):
+        return None
+    elapsed, adc, pressure, pump = (msg.get(key) for key in ("t", "adc", "p", "pump"))
+    if type(elapsed) is not int or type(adc) is not int:
+        return None
+    if type(pressure) not in (float, int) or (type(pressure) is float and not math.isfinite(pressure)):
+        return None
+    if type(pump) not in (int, bool) or pump not in (0, 1):
+        return None
+    return elapsed, adc, pressure, pump
+
+
+def telemetry_pump_mode(msg):
+    row = telemetry_row(msg)
+    if row is None:
+        return None
+    if not row[3]:
+        return "off"
+    mode = msg.get("mode")
+    if not isinstance(mode, str):
+        return None
+    return {"suction": "suck", "blow": "blow"}.get(mode)
+
+
 class Watchdog(threading.Thread):
     """README part 4: "Kui 500 ms jooksul rida ei tule, DO maha".
 
@@ -263,26 +338,29 @@ class Watchdog(threading.Thread):
         self.timeout_s = timeout_s
         self._last = time.monotonic()
         self._tripped = False
+        self._lock = threading.Lock()
         self._stop = threading.Event()
 
     def feed(self) -> None:
-        self._last = time.monotonic()
-        self._tripped = False
+        with self._lock:
+            self._last = time.monotonic()
 
     def stop(self) -> None:
         self._stop.set()
 
     @property
     def tripped(self) -> bool:
-        return self._tripped
+        with self._lock:
+            return self._tripped
 
     def run(self) -> None:
         while not self._stop.wait(0.05):
-            silent = time.monotonic() - self._last
-            if silent > self.timeout_s and not self._tripped:
-                self._tripped = True
-                print(f"[{stamp()}] [watchdog] no line for {silent * 1000:.0f} ms, forcing pump off")
-                self.pump.set_mode("off", force=True)
+            with self._lock:
+                silent = time.monotonic() - self._last
+                if silent > self.timeout_s and not self._tripped:
+                    self._tripped = True
+                    self.pump.trip()
+                    print(f"[{stamp()}] [watchdog] telemetry lost; OFF requested and latched")
 
 
 def request_zero(ser: serial.Serial, timeout_s: float = 2.0) -> None:
@@ -306,18 +384,59 @@ def send_command(ser: serial.Serial, obj: dict) -> None:
     ser.write((json.dumps(obj) + "\n").encode("ascii"))
 
 
+def capture_only(args: Args) -> None:
+    """Record the existing telemetry format without sending any commands."""
+    if args.csv_out.exists():
+        raise FileExistsError(f"output already exists: {args.csv_out}")
+    args.csv_out.parent.mkdir(parents=True, exist_ok=True)
+    deadline = time.monotonic() + args.duration if args.duration else None
+    with open_atom(args.port, args.baud) as source, args.csv_out.open("x", newline="") as output:
+        writer = csv.writer(output)
+        writer.writerow(TELEMETRY_HEADER)
+        try:
+            while deadline is None or time.monotonic() < deadline:
+                raw = source.readline()
+                if raw and (row := telemetry_row(decode_line(raw))) is not None:
+                    writer.writerow(row)
+                    output.flush()
+        except KeyboardInterrupt:
+            pass
+
+
 def main() -> None:
     args = parse_args()
+    if args.dry_run:
+        if args.replay is not None:
+            with args.replay.open("rb") as recording:
+                rows = sum(telemetry_row(decode_line(line)) is not None for line in recording)
+            print(f"Dry-run: {rows} valid telemetry rows; no output file created.")
+        else:
+            print("Dry-run: arguments accepted; no USB, network or output files.")
+        return
+    if args.capture_only:
+        try:
+            capture_only(args)
+        except (OSError, serial.SerialException) as exc:
+            raise SystemExit(f"Capture stopped: {exc}") from exc
+        return
+    raise SystemExit("Legacy pump route disabled pending the shared MG400 gateway.")
+
+
+def acquire(args: Args, pump: Mg400Pump) -> None:
+    """Acquisition loop for a future locally authorised gateway session."""
+    pump.set_mode("off", force=True)
+    if not pump.flush(expected_mode="off"):
+        pump.trip()
+        raise RuntimeError("Pump OFF was not confirmed; acquisition refused.")
     args.csv_out.parent.mkdir(parents=True, exist_ok=True)
 
-    pump = Mg400Pump(args.mg400_url, args.dry_run)
     letters = StationLetters(args.station) if args.station else None
 
     with open_atom(args.port, args.baud) as ser, open(
         args.csv_out, "w", newline=""
     ) as f:
         writer = csv.writer(f)
-        writer.writerow(["t_ms", "adc", "p_kpa", "pump"])  # README part 2 format
+        writer.writerow(TELEMETRY_HEADER)
         if args.zero:
             request_zero(ser)
         check_zero(ser)
@@ -349,47 +468,42 @@ def main() -> None:
                     # never got its chance and the script died with the pump
                     # still on. USB out = pump out, then stop.
                     print(f"[{stamp()}] [usb] serial port lost ({exc}), forcing pump off")
-                    pump.set_mode("off", force=True)
-                    watchdog.stop()
-                    pump.flush()
                     return
                 now = time.monotonic()
                 if deadline is not None and now >= deadline:
                     raise KeyboardInterrupt  # same clean stop as Ctrl+C
 
                 if raw:
-                    try:
-                        msg = json.loads(raw.decode("ascii", errors="replace"))
-                    except json.JSONDecodeError:
-                        continue  # dropped/garbled line -- don't crash the logger
+                    msg = decode_line(raw)
+                    if msg is None:
+                        continue
                     if "p" not in msg:
                         # e.g. {"letter":"A"} -- not telemetry, must not switch the pump
                         if letters is not None and "letter" in msg:
                             letters.submit(msg)
                         continue
+                    mg400_mode = telemetry_pump_mode(msg)
+                    if mg400_mode is None:
+                        continue
                     watchdog.feed()
 
-                    writer.writerow(
-                        [msg.get("t"), msg.get("adc"), msg.get("p"), msg.get("pump")]
-                    )
+                    writer.writerow(telemetry_row(msg))
                     f.flush()
 
-                    atom_mode = msg.get("mode", "off")
-                    pump_on = bool(msg.get("pump", 0))
-                    mg400_mode = (
-                        "off"
-                        if not pump_on
-                        else ("suck" if atom_mode == "suction" else "blow")
-                    )
                     if not watchdog.tripped:
                         pump.set_mode(mg400_mode)
 
         except KeyboardInterrupt:
-            print("stopping, forcing pump off")
+            pass
+        finally:
+            pump.trip()
             watchdog.stop()
-            send_command(ser, {"cmd": "stop"})
-            pump.set_mode("off", force=True)
-            pump.flush()
+            try:
+                send_command(ser, {"cmd": "stop"})
+            except (serial.SerialException, OSError):
+                print("Atom stop was not acknowledged.")
+            if not pump.flush(expected_mode="off"):
+                print("Pump OFF was not confirmed; use the independent physical stop.")
 
 
 if __name__ == "__main__":

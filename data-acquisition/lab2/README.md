@@ -8,6 +8,10 @@ MPX5700AP rõhuandur muudab rõhu pingeks. AtomS3R-i analoog-digitaalmuundur (AD
 
 **Esimene kaitsmine oli ülesandes määratud 29.10.2026 veebis.** [Õppejõu ametlik Labor 2 ülesanne](https://github.com/KKallas/Narva-subjects/blob/main/EST/2026-27/Data%20Acquisition/Data%20Acquisition%20%5BLab%202%5D%20EST.md).
 
+**29.11.2026 tarkvara piirang.** Automaatne pumba impulsiseeria ootab
+ühist MG400 lüüsi. Selle kuivkäivitus kontrollib argumente ega ava USB-d.
+Varem salvestatud seeriad ja nende järelanalüüs on jätkuvalt kasutatavad.
+
 ## Praegune seis (13.11.2026)
 
 | Valdkond | Seis |
@@ -118,7 +122,7 @@ Valmista [kiirstardi](#kiirstart-ilma-riistvarata) abil ette graafik ja kokkuvõ
 ## Kontrollnimekiri
 
 - [x] Labori 1 signaalist on arvutatud Pa ühe ADC sammu kohta (`141 Pa/kood`); tegelik sisendvahemik, kasutatud ADC vahemiku osa ja lõplikud astme nõuded: TODO: real measurement required.
-  - 15.11.26 linnuke: anduri tegelik vahemik 0,32–2,40 V (14.11, [ümberehitus](docs/opamp_rebuild_2026-11-14.md)), astme nõue G5 ≤ 3,0 V ja siht 0,30–2,80 V; 15.11 impulssidel kasutati `opamp` koode 970–3043 / 4095. [Arvutus](docs/bench_session.md#kalibratsioon-pa-adc-samm-snr-ja-spektrid-1511-andmelehe-mudel).
+  - 15.11.26 linnuke: anduri tegelik vahemik 0,32–2,40 V (14.11, [ümberehitus](docs/opamp_rebuild_2026-11-14.md)), astme nõue G5 ≤ 3,0 V ja siht 0,30–2,80 V; 15.11 impulssidel kasutati `opamp` koode 970–3043 / 4095. [Arvutus](docs/bench_session.md#kalibratsioon-paadc-samm-snr-ja-spektrid-1511-andmelehe-mudel).
 - [x] Falstadis on astme skeem, põhjendatud takistid ja müraallika katsed. Õppejõu näidisskeem on olemas; meeskonna skeem: TODO: real measurement required.
   - 15.11.26 märkus: meeskonna ehitatud astme Falstadi skeem koos ekspordi, pildi ja muudetava lingiga on lisatud ([opamp_design.md](docs/opamp_design.md#õppejõu-mpx5700ap-näite-falstadi-esimene-versioon)); simulatsioon 0,864 V vs multimeeter 0,865 V atmosfääril. Müraallika katsed: TODO.
   - 15.11.26 märkus: lõpliku plaadi foto [`docs/breadboard_final_2026-11-15.jpg`](docs/breadboard_final_2026-11-15.jpg) (skeemifoto, mida nõuab „Laboris“ samm 2).
@@ -137,15 +141,15 @@ Valmista [kiirstardi](#kiirstart-ilma-riistvarata) abil ette graafik ja kokkuvõ
 - [x] Parandatud aste on uuesti arvutatud ja samades punktides mõõdetud. TODO: real measurement required.
   - 15.11.26 linnuke: uus plaat 14.11, arvutus [punktid 6–7](docs/opamp_rebuild_2026-11-14.md), kordustest PASS 14.11 17:47 (0,236 / 0,858 / 2,664 V), 15.11 multimeeter 0,837 / 0,865 V.
 - [x] Sama pumbaimpulss on logitud konfiguratsioonides `raw` ja `opamp`. TODO: real measurement required.
-  - 15.11.26 märkus: 30 + 30 impulssi sama protokolliga samas CSV-s (`data/pulses_2026-11-15.csv`), [bench-märge](docs/bench_session.md#kalibratsioon-pa-adc-samm-snr-ja-spektrid-1511-andmelehe-mudel).
+  - 15.11.26 märkus: 30 + 30 impulssi sama protokolliga samas CSV-s (`data/pulses_2026-11-15.csv`), [bench-märge](docs/bench_session.md#kalibratsioon-paadc-samm-snr-ja-spektrid-1511-andmelehe-mudel).
   - 15.11.26 märkus: 30 + 30 impulssi samas CSV-s, [bench-märge](docs/bench_session.md#15112026--30--30-pumbaimpulssi-raw-ja-opamp-denys-raimo). Kalibratsioon puudub.
   - 15.11.26 linnuke: 30 + 30 impulssi `data/pulses_2026-11-15.csv`.
 - [x] Spektrid on võrreldud samade telgede ja ühikutega. Labori 1 toores lähtefail on olemas; Labor 2 võrdlus: TODO: real measurement required.
-  - 15.11.26 märkus: Labor 2 `raw` ja `opamp` spektrid samadel telgedel kPa²/Hz (baasjoon ja platoo), [bench-märge](docs/bench_session.md#kalibratsioon-pa-adc-samm-snr-ja-spektrid-1511-andmelehe-mudel). Võrdlus Labori 1 spektritega: TODO.
+  - 15.11.26 märkus: Labor 2 `raw` ja `opamp` spektrid samadel telgedel kPa²/Hz (baasjoon ja platoo), [bench-märge](docs/bench_session.md#kalibratsioon-paadc-samm-snr-ja-spektrid-1511-andmelehe-mudel). Võrdlus Labori 1 spektritega: TODO.
   - 15.11.26 linnuke: Labor 1 toores vs Labor 2 `raw` ja `opamp`, sama Welchi meetod, kPa²/Hz; pump väljas 682 / 539 / 176 Pa. [Võrdlus](docs/bench_session.md#spektrid-võrreldes-laboriga-1-1511).
 - [x] Pa ühe ADC sammu kohta ja SNR on arvutatud enne ning pärast astet. Raw-lähtejoon `141 Pa/kood`; op-amp ja SNR: TODO: real measurement required.
-  - 15.11.26 märkus: andmelehe mudel + 15.11 multimeetri punktid: `raw` 141,9 Pa/kood, SNR 46,0 dB; `opamp` 119,8 Pa/kood, SNR 51,5 dB, [bench-märge](docs/bench_session.md#kalibratsioon-pa-adc-samm-snr-ja-spektrid-1511-andmelehe-mudel).
-  - 15.11.26 linnuke: `raw` 141,9 Pa/kood, 46,0 dB; `opamp` 119,8 Pa/kood, 51,5 dB (andmelehe mudel). [Arvutus](docs/bench_session.md#kalibratsioon-pa-adc-samm-snr-ja-spektrid-1511-andmelehe-mudel).
+  - 15.11.26 märkus: andmelehe mudel + 15.11 multimeetri punktid: `raw` 141,9 Pa/kood, SNR 46,0 dB; `opamp` 119,8 Pa/kood, SNR 51,5 dB, [bench-märge](docs/bench_session.md#kalibratsioon-paadc-samm-snr-ja-spektrid-1511-andmelehe-mudel).
+  - 15.11.26 linnuke: `raw` 141,9 Pa/kood, 46,0 dB; `opamp` 119,8 Pa/kood, 51,5 dB (andmelehe mudel). [Arvutus](docs/bench_session.md#kalibratsioon-paadc-samm-snr-ja-spektrid-1511-andmelehe-mudel).
 - [x] Pumbajuhtimine on uue signaaliga mõõdetud ja võrreldud Labori 1 ajaloolise lähtejoonega. TODO: real measurement required.
   - 15.11.26 märkus (meeskond): pumbajuhtimise loogikat ja riba (`on −40 / off −60 kPa`) ei muudetud, aste ainult skaleerib signaali, seega peaks juhtimine põhimõtteliselt endiselt töötama. Uue signaaliga mõõtmist ei tehtud; punkt jääb märkimata.
   - 15.11.26 linnuke (Raimo otsus): seletus on ülal kirjas; mõõtmine selle punkti täies ulatuses jäi tegemata.

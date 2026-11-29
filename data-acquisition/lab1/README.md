@@ -2,6 +2,15 @@
 
 **Töömaht:** 32 tundi | **Hindamine:** 20 punkti | **Meeskond:** 3 tudengit | **Välja antud:** 12.09.26 | **Tellimise kuupäev:** 22.09.26 | **Esimene kaitsmine:** 06.10.26, veebis
 
+**29.11.2026 tarkvara piirang.** Pumba- ja roboti käsuskriptid ootavad
+ühist MG400 lüüsi ning kohalikku luba. Nende `--dry-run` kontrollib
+argumente ilma USB, võrgukäskude ja väljundfailideta. Lab 1 logija
+`--dry-run --replay <salvestis.jsonl>` loendab olemasoleva faili
+sobivad telemeetriaread. Kohalikul stendil salvestab `logger.py
+--capture-only --port COM5 --csv-out <uus.csv>` ainult saabuvaid ridu.
+See režiim ei saada Atomi käske ega suuna ridu jaamale. Kasuta uut
+väljundfaili. Allpool olevad stenditulemused kirjeldavad varasemat tarkvaraversiooni.
+
 ### Kuidas see dokument töötab
 
 * Kopeeri see fail esimesel päeval oma repo laborikausta `README.md`-ks ja täida seal, töö käigus.
@@ -164,8 +173,6 @@ T-liitmik tehase targa kasti väljundtorusse, napp otsas, napp klaasi peal. Pump
 Kirjuta üles: väljalülitusrõhk, sisselülitusrõhk, pumba tööaeg, seisuaeg, käivitusi minutis. Need viis numbrit on sinu kasti sihtmärk.
 
 Kuidas asjad omavahel töötavad: arvuti, robot, pumbakast, andur, Atom ja haarats. [Ava draw.io skeem](https://drive.google.com/file/d/1YczRgRYat7b16Y7tdC8Wtg52FTfknlgd/view?usp=sharing)
-
-![draw.io: arvuti, MG400, pumbakast, andur, AtomS3, haarats](lab1_drawio_tark_kast.png)
 
 **Meie skeem (02.10.26):** kuidas meie stend päriselt ühendatud on — arvuti, AtomS3R, MPX5700AP, MG400, pumbakast, T-liitmik ja iminapp. Muudetav fail: [`docs/lab1_system.drawio`](docs/lab1_system.drawio) (ava [app.diagrams.net](https://app.diagrams.net) → File → Open from → Device).
 

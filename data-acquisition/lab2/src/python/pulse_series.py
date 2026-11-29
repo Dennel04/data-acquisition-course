@@ -11,9 +11,8 @@ All trials go to one CSV in the official logger schema (condition=pulse, trial=1
 logger's .runs.jsonl side file. Pump on/off times relative to the run start are added to a
 separate <csv>.pump.jsonl file for choosing baseline/plateau windows.
 
-The pump is driven straight through the MG400 dashboard port (29999) with DOExecute.
-Both DO lines are set low before the first trial, after every pulse, on Ctrl+C and on any error.
-No robot motion commands are sent.
+The historical live procedure is suspended until the shared MG400 gateway is ready.
+Dry-run only validates arguments.
 
 Example (opamp stage on G5):
   python src/python/pulse_series.py --port COM5 --config opamp --csv data/pulses_2026-11-15.csv \
@@ -22,7 +21,6 @@ Example (opamp stage on G5):
 import argparse
 import json
 from pathlib import Path
-import socket
 import sys
 import threading
 import time
@@ -34,42 +32,7 @@ sys.path.insert(0, str(HERE))
 import logger  # noqa: E402
 
 ROBOT_IP = "192.168.1.6"
-DASHBOARD_PORT = 29999
 BLOW_DO, SUCK_DO = 1, 2  # mg400-base defaults (MG400_BLOW_DO / MG400_SUCK_DO), used in Lab 1
-
-
-class Dashboard:
-    """Minimal MG400 dashboard client: DOExecute only."""
-
-    def __init__(self, ip, port=DASHBOARD_PORT, timeout=2.0, dry_run=False):
-        self.dry_run = dry_run
-        self.sock = None
-        if not dry_run:
-            self.sock = socket.create_connection((ip, port), timeout=timeout)
-            self.sock.settimeout(timeout)
-
-    def do(self, index, value):
-        cmd = f"DOExecute({int(index)},{1 if value else 0})"
-        if self.dry_run:
-            return f"dry-run {cmd}"
-        self.sock.sendall(cmd.encode("ascii"))
-        reply = self.sock.recv(1024).decode("ascii", "replace").strip()
-        if not reply.startswith("0,"):
-            raise RuntimeError(f"robot refused {cmd}: {reply}")
-        return reply
-
-    def pump(self, mode):
-        """mode: 'blow', 'suck' or 'off'. Never energises both lines."""
-        if mode == "blow":
-            self.do(SUCK_DO, 0); self.do(BLOW_DO, 1)
-        elif mode == "suck":
-            self.do(BLOW_DO, 0); self.do(SUCK_DO, 1)
-        else:
-            self.do(BLOW_DO, 0); self.do(SUCK_DO, 0)
-
-    def close(self):
-        if self.sock:
-            self.sock.close()
 
 
 class HttpPump:
@@ -79,9 +42,12 @@ class HttpPump:
     (15.11.26: Smart Solutions series failed twice, our opamp trial 13 lost the link).
     """
 
-    def __init__(self, url, timeout=2.0, dry_run=False):
+    def __init__(self, url, timeout=2.0, dry_run=False, *, transport=None):
         self.url, self.timeout, self.dry_run = url.rstrip("/"), timeout, dry_run
+        self.transport = transport
         if not dry_run:
+            if self.transport is None:
+                raise RuntimeError("pump requires an authorised gateway transport")
             cfg = self._request("/api/config")
             if (cfg.get("blow_do"), cfg.get("suck_do")) != (BLOW_DO, SUCK_DO):
                 raise RuntimeError(f"mg400-base uses blow_do={cfg.get('blow_do')} suck_do={cfg.get('suck_do')}, "
@@ -91,7 +57,7 @@ class HttpPump:
         import urllib.request
         data = None if body is None else json.dumps(body).encode()
         req = urllib.request.Request(self.url + path, data=data, headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=self.timeout) as r:
+        with self.transport(req, timeout=self.timeout) as r:
             return json.loads(r.read().decode())
 
     def pump(self, mode):
@@ -100,7 +66,7 @@ class HttpPump:
         if self.dry_run:
             return f"dry-run POST /api/pump {mode}"
         reply = self._request("/api/pump", {"mode": mode})
-        if not reply.get("ok"):
+        if not isinstance(reply, dict) or reply.get("ok") is not True:
             raise RuntimeError(f"mg400-base refused pump {mode}: {reply}")
         return reply
 
@@ -142,17 +108,22 @@ def main(argv=None):
     p.add_argument("--robot", default=ROBOT_IP)
     p.add_argument("--mg400-url", help="drive the pump through a running mg400-base, e.g. http://127.0.0.1:8000 "
                                        "(no own 29999 connection)")
-    p.add_argument("--dry-run-pump", action="store_true", help="log only, do not touch the robot")
+    p.add_argument("--dry-run", "--dry-run-pump", dest="dry_run_pump", action="store_true",
+                   help="validate arguments without USB, network or output files")
     p.add_argument("--electrical-check-confirmed", action="store_true", required=True,
                    help="the G5 voltage for this config was checked with a multimeter over the full range")
     a = p.parse_args(argv)
     if not 1 <= a.trials <= 100 or a.off_before + a.on >= a.duration or a.on > 6:
         p.error("need 1..100 trials, off_before + on < duration, on <= 6 s")
 
-    if a.mg400_url:
-        dash = HttpPump(a.mg400_url, dry_run=a.dry_run_pump)
-    else:
-        dash = Dashboard(a.robot, dry_run=a.dry_run_pump)
+    if a.dry_run_pump:
+        print("Dry-run: arguments accepted; no USB, network or output files.")
+        return 0
+    p.error("Legacy pump routes disabled pending the shared MG400 gateway.")
+
+
+def run_series(a, dash):
+    """Acquisition sequence for a future locally authorised gateway."""
     port = logger.open_atom(a.port)
     pump_log = Path(str(a.csv) + ".pump.jsonl")
     run_log = Path(str(a.csv) + ".runs.jsonl")

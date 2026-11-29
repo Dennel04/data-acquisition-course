@@ -49,7 +49,7 @@ Logija peab siduma drop_id ka foto ja [drops.csv](../data/drops.csv) rõhukõver
 
 ## 28.11.2026 — offline-import ja liidesekavand
 
-[drop_logger.py](drop_logger.py) on salvestatud JSONL-i import, mitte reaalaja UART-juhtimine. Kasutab Lab 2 mõisteid `t_ms`, `adc`, `seq`, `missed`, `config`; lõplik DA3 protokoll on kooskõlastamata. Sõltuvused: numpy, scipy, Pillow. Käivita `python data-acquisition/lab3/src/drop_logger.py manifest.json --out /tmp/da3-drop-review`. Testid: `python -m unittest discover -s data-acquisition/lab3/tests -v`.
+[drop_logger.py](drop_logger.py) on salvestatud JSONL-i import, mitte reaalaja UART-juhtimine. Kasutab Lab 2 mõisteid `t_ms`, `adc`, `seq`, `missed`, `config`; lõplik DA3 protokoll on kooskõlastamata. Paigalda Python 3.12 virtuaalkeskkonda [fikseeritud sõltuvused](requirements.txt): `python -m pip install -r data-acquisition/lab3/src/requirements.txt`. Käivita `python data-acquisition/lab3/src/drop_logger.py manifest.json --out /tmp/da3-drop-review`. Testid: `python -m unittest discover -s data-acquisition/lab3/tests -v`.
 
 Manifesti näide (sünteetiline, arvud pole seadme piirid ega mõõtmised):
 

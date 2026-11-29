@@ -31,10 +31,9 @@ import threading
 import time
 from pathlib import Path
 
-import requests
 import serial
 
-from logger import Mg400Pump, Watchdog, check_zero, open_atom, send_command
+from logger import Mg400Pump, Watchdog, check_zero, open_atom, send_command, telemetry_pump_mode
 
 SLOT_ABOVE_A, SLOT_A, SLOT_ABOVE_B, SLOT_B = 1, 2, 3, 4
 
@@ -75,7 +74,7 @@ class AtomLink(threading.Thread):
                     raw = self.ser.readline()
                 except serial.SerialException as exc:
                     print(f"[usb] serial port lost ({exc}), forcing pump off")
-                    self.pump.set_mode("off", force=True)
+                    self.pump.trip()
                     self.lost.set()
                     return
                 if raw:
@@ -83,60 +82,16 @@ class AtomLink(threading.Thread):
                         msg = json.loads(raw.decode("ascii", errors="replace"))
                     except json.JSONDecodeError:
                         continue
-                    if "p" not in msg:
+                    mode = telemetry_pump_mode(msg)
+                    if mode is None:
                         continue
                     watchdog.feed()
                     w.writerow([msg.get("t"), msg.get("adc"), msg.get("p"), msg.get("pump")])
                     f.flush()
                     self.last_p, self.last_t = msg.get("p"), msg.get("t")
                     self.last_pump = msg.get("pump")
-                    on = bool(msg.get("pump", 0))
-                    mode = msg.get("mode", "off")
                     if not watchdog.tripped:
-                        self.pump.set_mode("off" if not on else ("suck" if mode == "suction" else "blow"))
-
-
-class Robot:
-    def __init__(self, base_url: str):
-        self.url = base_url.rstrip("/")
-
-    def _post(self, path: str, body: dict | None = None) -> dict:
-        r = requests.post(self.url + path, json=body or {}, timeout=3)
-        r.raise_for_status()
-        out = r.json()
-        if not out.get("ok"):
-            raise RuntimeError(f"{path}: {out.get('error', out)}")
-        return out
-
-    def status(self) -> dict:
-        return requests.get(self.url + "/api/status", timeout=3).json()
-
-    def slots(self) -> dict[int, dict]:
-        data = requests.get(self.url + "/api/locations", timeout=3).json()
-        return {s["slot"]: s for s in data["slots"]}
-
-    def speed(self, ratio: int) -> None:
-        self._post("/api/speed", {"ratio": ratio})
-        self._post("/api/smoothness", {"secs": 1.5})  # gentlest start/stop
-
-    def stop(self) -> None:
-        try:
-            self._post("/api/stop")
-        except Exception as exc:  # best effort on the way out
-            print(f"[mg400] stop failed: {exc}")
-
-    def go(self, slot: dict, timeout: float = 120.0, tol: float = 2.0) -> None:
-        self._post(f"/api/recall/{slot['slot']}")
-        deadline = time.monotonic() + timeout
-        while time.monotonic() < deadline:
-            st = self.status()
-            pose = st.get("pose")
-            if st.get("stalled") or st.get("servo_error"):
-                raise RuntimeError(f"robot fault: {st.get('servo_error') or 'stalled'}")
-            if pose and all(abs(pose[i] - slot[k]) <= tol for i, k in enumerate("xyz")):
-                return
-            time.sleep(0.05)
-        raise RuntimeError(f"slot {slot['slot']} not reached in {timeout:.0f}s")
+                        self.pump.set_mode(mode)
 
 
 def main() -> None:
@@ -161,12 +116,19 @@ def main() -> None:
     p.add_argument("--blow-on-kpa", type=float, default=5)
     p.add_argument("--blow-off-kpa", type=float, default=20)
     p.add_argument("--blow-ms", type=int, default=800)
-    p.add_argument("--dry-run", action="store_true", help="no pump DO calls (robot still moves)")
+    p.add_argument("--dry-run", action="store_true", help="validate arguments without USB, network, motion or output files")
     a = p.parse_args()
     if not 1 <= a.speed <= 5:
         raise SystemExit("--speed must be 1..5 % (team rule: never jerk the arm)")
 
-    robot = Robot(a.mg400_url)
+    if a.dry_run:
+        print("Dry-run: arguments accepted; no USB, network or output files.")
+        return
+    raise SystemExit("Legacy motion route disabled pending the shared MG400 gateway.")
+
+
+def run_cycles(a, robot, pump):
+    """Sequence implementation reserved for a locally authorised gateway."""
     st = robot.status()
     if not st.get("enabled"):
         raise SystemExit("robot not enabled: press Connect + Enable on the mg400 page first")
@@ -178,7 +140,6 @@ def main() -> None:
 
     a.csv_out.parent.mkdir(parents=True, exist_ok=True)
     events_path = a.csv_out.with_suffix(".events.csv")
-    pump = Mg400Pump(a.mg400_url, a.dry_run)
     t0 = time.monotonic()
 
     with open_atom(a.port, a.baud) as ser, open(events_path, "w", newline="") as ef:
@@ -241,15 +202,15 @@ def main() -> None:
         except Exception as exc:
             print(f"STOP: {exc}")
         finally:
+            pump.trip()
+            link.stop_flag.set()
             robot.stop()
             try:
                 link.send({"cmd": "stop"})
             except Exception:
                 pass
-            pump.set_mode("off", force=True)
-            pump.flush()
-            time.sleep(0.3)
-            link.stop_flag.set()
+            if not pump.flush(expected_mode="off"):
+                print("Pump OFF was not confirmed; use the independent physical stop.")
             link.join(timeout=1)
             print(f"csv: {a.csv_out}\nevents: {events_path}")
 

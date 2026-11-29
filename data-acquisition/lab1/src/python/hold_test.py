@@ -15,9 +15,7 @@ import csv
 import time
 from pathlib import Path
 
-import requests
-
-from logger import Mg400Pump, check_zero, open_atom
+from logger import check_zero, open_atom
 from pick_cycles import AtomLink
 
 
@@ -33,19 +31,28 @@ def main() -> None:
     p.add_argument("--min-off-ms", type=int, default=15000)
     p.add_argument("--max-cycles-per-min", type=int, default=4)
     p.add_argument("--speed", type=int, default=5)
+    p.add_argument("--dry-run", action="store_true", help="validate arguments without USB, network or files")
     a = p.parse_args()
     if not 1 <= a.speed <= 5:
         raise SystemExit("--speed must be 1..5 %")
 
+    if a.dry_run:
+        print("Dry-run: arguments accepted; no USB, network or output files.")
+        return
+    p.error("Legacy motion route disabled pending the shared MG400 gateway.")
+
+
+def run_hold(a, pump, transport):
+    """Historical sequence for a future authorised gateway transport."""
     U = a.mg400_url.rstrip("/")
 
     def post(path, body=None):
-        r = requests.post(U + path, json=body or {}, timeout=3).json()
+        r = transport.post(U + path, json=body or {}, timeout=3).json()
         if not r.get("ok"):
             raise RuntimeError(f"{path}: {r}")
 
     def status():
-        return requests.get(U + "/api/status", timeout=3).json()
+        return transport.get(U + "/api/status", timeout=3).json()
 
     def go_z(z, timeout=30.0):
         s = status()
@@ -71,7 +78,6 @@ def main() -> None:
 
     a.csv_out.parent.mkdir(parents=True, exist_ok=True)
     events_path = a.csv_out.with_suffix(".events.csv")
-    pump = Mg400Pump(U, dry_run=False)
     t0 = time.monotonic()
     with open_atom(a.port, 115200) as ser, open(events_path, "w", newline="") as ef:
         check_zero(ser)
@@ -126,18 +132,19 @@ def main() -> None:
             print("interrupted")
         except Exception as exc:
             print(f"STOP: {exc}")
-            requests.post(U + "/api/stop", timeout=3)
+            transport.post(U + "/api/stop", timeout=3)
         finally:
+            pump.trip()
+            link.stop_flag.set()
             try:
                 link.send({"cmd": "stop"})
             except Exception:
                 pass
-            pump.set_mode("off", force=True)
-            pump.flush()
-            requests.post(U + "/api/speed", json={"ratio": 10}, timeout=3)
-            requests.post(U + "/api/smoothness", json={"secs": 0.5}, timeout=3)
+            if not pump.flush(expected_mode="off"):
+                print("Pump OFF was not confirmed; use the independent physical stop.")
+            transport.post(U + "/api/speed", json={"ratio": 10}, timeout=3)
+            transport.post(U + "/api/smoothness", json={"secs": 0.5}, timeout=3)
             time.sleep(0.3)
-            link.stop_flag.set()
             link.join(timeout=1)
             print(f"csv: {a.csv_out}\nevents: {events_path}")
 

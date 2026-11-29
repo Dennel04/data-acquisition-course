@@ -315,6 +315,18 @@ Lisa ainult tegeliku töösessiooni järel uus sissekanne; olemasolevaid sisseka
 
 Võrdlesime lahendust ametliku ülesande, Nutikate Lahenduste olekumudeli ja 3D printimise CAD V1-ga. Lisasime alarmiga rõhukõvera impordi ning kalibreeritud kõvera analüüsi. Läbisid 23 offline-testi ja Lab 2 tulemused kordusid. Lahti jäid DA3 transpordi kokkulepe, riistvaraadapter ning doseerimise, kaamera ja IRQ katsed.
 
+**29.11.2026 — käsuradade ohutus ja analüüsikeskkond**
+
+- Lab 1 pumbalogija vajab OFF-käsule selget kinnitust. Sidehäire lukustab
+  pumba sama seansi lõpuni; telemeetria taastumine ei ava lukku.
+  Lab 1 pumba- ja liikumisskript ning Lab 2 impulsiseeria ootavad
+  ühist MG400 lüüsi. Nende kuivkäivitus kontrollib argumente ilma USB,
+  võrgukäskude ja mõõtefailideta.
+- Python 3.12 offline-importija sõltuvused on [fikseeritud](src/requirements.txt).
+  Enne päriskatset tuleb stendil eraldi kontrollida sõltumatut pumba
+  väljalülitust, katkestuse kinnitust ja uut kohalikku luba. Füüsilisi
+  katseid selles tööetapis ei tehtud.
+
 ## Väljundid ja tulemused
 
 - Nutikad Lahendused L3: klapi ja LED-i käsud, seaded/testnupud Atomi lehele ning alarmisündmus, mille peale jaam peatab roboti — **TODO**.

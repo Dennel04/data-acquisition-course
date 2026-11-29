@@ -5,6 +5,7 @@ from pathlib import Path
 import sys
 import threading
 import unittest
+from urllib.request import urlopen
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src/python"))
 import pulse_series  # noqa: E402
@@ -43,13 +44,13 @@ class HttpPumpTests(unittest.TestCase):
         self.server.shutdown(); self.server.server_close()
 
     def test_pump_modes_post_to_api_pump(self):
-        pump = pulse_series.HttpPump(self.url)
+        pump = pulse_series.HttpPump(self.url, transport=urlopen)
         for mode in ("blow", "off", "suck", "off"):
             pump.pump(mode)
         self.assertEqual(FakeBase.calls, [("/api/pump", {"mode": m}) for m in ("blow", "off", "suck", "off")])
 
     def test_refused_command_raises(self):
-        pump = pulse_series.HttpPump(self.url)
+        pump = pulse_series.HttpPump(self.url, transport=urlopen)
         FakeBase.ok = False
         with self.assertRaises(RuntimeError):
             pump.pump("blow")
@@ -57,12 +58,25 @@ class HttpPumpTests(unittest.TestCase):
     def test_different_do_mapping_is_rejected(self):
         FakeBase.config = {"blow_do": 2, "suck_do": 1}
         with self.assertRaises(RuntimeError):
-            pulse_series.HttpPump(self.url)
+            pulse_series.HttpPump(self.url, transport=urlopen)
 
     def test_dry_run_sends_nothing(self):
         pump = pulse_series.HttpPump("http://127.0.0.1:1", dry_run=True)
         pump.pump("blow")
         self.assertEqual(FakeBase.calls, [])
+
+
+class PulseCliTests(unittest.TestCase):
+    def test_dry_run_and_blocked_live_do_not_open_serial(self):
+        from unittest.mock import patch
+
+        args = ["--port", "invalid", "--config", "opamp", "--csv", "/no/log",
+                "--electrical-check-confirmed"]
+        with patch.object(pulse_series.logger, "open_atom") as usb:
+            self.assertEqual(pulse_series.main([*args, "--dry-run"]), 0)
+            with self.assertRaises(SystemExit):
+                pulse_series.main(args)
+            usb.assert_not_called()
 
 
 if __name__ == "__main__":
