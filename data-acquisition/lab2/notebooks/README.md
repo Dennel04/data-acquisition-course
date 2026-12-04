@@ -142,3 +142,7 @@ data-acquisition/lab2/.venv/bin/python -m unittest discover -s data-acquisition/
 ```
 
 Testid kasutavad sünteetilisi andmeid mälus või ajutises kataloogis, mitte labori `data/` ega tulemuste kataloogis. Graafiku- ja spektritestid vajavad ülaltoodud analüüsisõltuvusi.
+
+
+**KAARDISTA ISE, lõpus.**
+* Git repo ja tag: https://github.com/Dennel04/data-acquisition-course.git, tag `data-acquisition-lab2`.
