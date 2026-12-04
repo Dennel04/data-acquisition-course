@@ -18,3 +18,16 @@
   fotol lehtedega allapoole): vool **0,037 A** (≈ 650 Ω, ≈ 0,9 W; silt 1 W). Voolupiirini ei jõutud, seega diood on
   selles suunas vastupingel: vasak laba = mähise pluss (dioodi katood). Klõpsu kohta vt järgmine rida.
 - Väljundi sisselülitamisel klapp klõpsatas (kasutaja kuulis). Klapi õhutee ümberlülitust pole veel õhuga kontrollitud.
+- Klapp relee kaudu (Denysi ühendus): toiteploki punane (+) → relee COM, relee NO → klapi vasak laba, must (−) → parem
+  laba otse (õppejõu nõue: miinus mitte läbi relee). NC tühi. 24,00 V, piir 0,100 A. Atom COM4, DA3_VALVE_V1.
+  3 × `{"cmd":"dispense","ms":2000}`: Atom `fw_us` 2000001 / 2000000; impulsi ajal toiteplokk **0,035–0,038 A**
+  (kasutaja näit), relee ja klapp klõpsatasid (sisse + välja). Esimese katse näit „38 ja 25”, 25 tähendus täpsustamata.
+  `ms":5000` tagasi lükatud (`ms_range`, piir 2000 ms). Atom taaskäivitub iga COM-pordi avamisel (`n` algab 1-st) — uurida.
+- Kõik 04.12 vestluse pildid: [photos/](photos/README.md).
+- Õhukatse süstlaga (pump lahti), klapi kaks musta toru pealt märgistatud **1** ja **2**:
+  - vooluta: toru 1 — kolb liigub vabalt, õhk väljub klapi küljelt (täpne ava leidmata); toru 2 — takistus (suletud).
+    Järeldus (esialgne): toru 1 = süstla pool, toru 2 = pumba pool, külg = atmosfäär.
+  - voolu all (1 × 2000 ms, `fw_us` 2000001), süstal torul 2: õhku torust 1 käega ei tundnud, rõhk torus 2 tõusis.
+    Tulemus ebaselge (2 s lühike / väike ava / klapp ei ühenda 2→1?). Kontrollida päris pumba ja rõhuanduriga.
+- Avatud (kontrollnimekirja p 1): pump → Y → napp + toru 2; toru 1 → Y → süstal + andur. Vooluta anduril atmosfäär,
+  voolu all rõhk tõuseb. Siis p 2: ostsilloskoop, 5 impulsi pikkust.
