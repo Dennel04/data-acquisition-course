@@ -73,7 +73,7 @@ Komparaator → AtomS3R katkestussisend (IRQ)
 
 Järgmised 16 punkti on ametlikust ülesandest sõna-sõnalt ja samas järjekorras. Dokumentatsiooni sünkroonimine ei täida füüsilisi kriteeriume.
 
-- [ ] Klapp lülitab Atomi käsu peale. Vooluta on süstal õhu peal ja pumbast lahti. Mõõdetud, mitte oletatud.
+- [x] Klapp lülitab Atomi käsu peale. Vooluta on süstal õhu peal ja pumbast lahti. Mõõdetud, mitte oletatud. [Mõõtmine 05.12](data/safe_state_2026-12-05_160709/summary.csv)
 - [ ] Impulsi pikkust loeb riistvarataimer. Käsk ja ostsilloskoobilt klapi mähisel mõõdetud pikkus kõrvuti viie pikkuse kohta.
 - [ ] UV LED lülitab Atomi käsu peale ja kustub alati ise.
 - [ ] Anduri koht voolikus valitud ja põhjendatud.
@@ -326,6 +326,14 @@ Võrdlesime lahendust ametliku ülesande, Nutikate Lahenduste olekumudeli ja 3D 
   Enne päriskatset tuleb stendil eraldi kontrollida sõltumatut pumba
   väljalülitust, katkestuse kinnitust ja uut kohalikku luba. Füüsilisi
   katseid selles tööetapis ei tehtud.
+
+**05.12.2026 — klapi ohutu olek (kontrollpunkt 1); Denys stendil, Claude**
+
+- Tegime: pump → Y-liitmik → otsik (klaasiga suletud) + klapi sisend; klapi väljund → Y-liitmik → andur + süstal. Klapi sisend ja väljund leiti vooluta klapil süstlaga õhku surudes (sisend on vooluta suletud). `src/safe_state_check.py`, pump MG400 DO kaudu mg400-base'i serveriga, TENMA 24 V / 0,1 A.
+- Juhtus (numbrid ja ühikud): pump väljas 1025,1 ADC; pump puhub, klapp vooluta 1023,0 ADC (tõusu pole); klapp lahti 2000 ms: keskmine 1054,0 ADC, maksimum 1086 ADC, süstla kolb liikus lõpuni. Püsivara impulss 2000001 µs.
+- Otsustasime, ja miks: vooluta jääb süstlaharu atmosfäärile, rõhk tuleb ainult avatud klapiga — kontrollpunkt 1 täidetud. Faasides 1–2 jäi releekaabel ühendatuks, kuid `dispense`-käsku ei saadetud, seega relee oli lahti ja klapp vooluta.
+- Failid: `data/safe_state_2026-12-05_160709/` (`raw.jsonl`, `summary.csv`).
+- Lahti järgmiseks korraks: ADC nullnivoo triivis pumba väljalülitatud olekus ~998 → ~1025 ADC; enne rõhu arvutamist tuleb andurit nullida. Kontrollpunkt 2: ostsilloskoop, viis impulsi pikkust × kümme.
 
 ## Väljundid ja tulemused
 
