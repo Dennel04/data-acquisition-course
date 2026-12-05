@@ -11,7 +11,8 @@ Phases:
   2 safe       relay cable OUT, pump BLOWING      -> must stay at atmosphere
   3 powered    relay cable IN,  pump BLOWING, dispense 2000 ms -> pressure rises
 
-With --mg400-url the pump is switched by this script through a running mg400-base
+With --mg400-url the script first Connects mg400-base to the robot if needed (no Enable:
+the pump is only DO lines, arm motors stay off), then switches the pump through mg400-base
 (POST /api/pump, Lab 2 HttpPump reused, not copied): blow only while a phase records,
 off after every phase, on Ctrl+C and on any error. Team decision 05.12.2026 (Denys):
 automated pump use is allowed while an operator watches the bench -> --operator-present.
@@ -65,6 +66,23 @@ def collect(ser, raw, seconds, phase, dispense_ms=None):
     return samples
 
 
+def ensure_connected(url, ip=None, transport=urllib.request.urlopen):
+    """Connect mg400-base to the MG400 if it is not linked yet (no Enable: the pump is only DO lines,
+    so the arm motors stay unpowered and the arm cannot move during this check)."""
+    def call(path, body=None):
+        data = None if body is None else json.dumps(body).encode()
+        req = urllib.request.Request(url.rstrip("/") + path, data=data, headers={"Content-Type": "application/json"})
+        with transport(req, timeout=10) as r:
+            return json.loads(r.read().decode())
+
+    if call("/api/status").get("connected"):
+        return "already connected"
+    reply = call("/api/connect", {"ip": ip} if ip else {})
+    if reply.get("ok") is not True:
+        raise RuntimeError(f"mg400-base could not connect: {reply}")
+    return f"connected to {reply.get('ip')}"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", required=True)
@@ -72,12 +90,15 @@ def main():
     ap.add_argument("--mg400-url", help="switch the pump through a running mg400-base, e.g. http://127.0.0.1:8000")
     ap.add_argument("--operator-present", action="store_true",
                     help="required with --mg400-url: someone watches the bench and the e-stop")
+    ap.add_argument("--mg400-ip", help="robot IP for the automatic Connect (default: mg400-base's own, 192.168.1.6)")
     args = ap.parse_args()
     if args.mg400_url and not args.operator_present:
         ap.error("--mg400-url needs --operator-present (automated pump only under supervision)")
     if not 1.0 <= args.seconds <= 6.0:
         ap.error("--seconds 1..6 (pump on time per phase is limited)")
 
+    if args.mg400_url:
+        print("mg400-base:", ensure_connected(args.mg400_url, args.mg400_ip))
     pump = HttpPump(args.mg400_url, transport=urllib.request.urlopen) if args.mg400_url else None
     if pump:
         pump.pump("off")
