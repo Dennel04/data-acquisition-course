@@ -1,0 +1,4 @@
+phase,setup,n,adc_mean,adc_sd,adc_min,adc_max,adc_mean_valve_on
+baseline,"Grove-kaabel releest VÄLJAS, pump väljas (skript)",601,1012.1,3.2,1003,1020,
+safe,"Grove-kaabel releest VÄLJAS, pump puhub AUTOMAATSELT",704,1011.9,3.2,1003,1018,
+powered,"Grove-kaabel releel SEES, pump puhub AUTOMAATSELT (dispense 2000 ms)",705,1013.0,3.6,1002,1025,1015.1
