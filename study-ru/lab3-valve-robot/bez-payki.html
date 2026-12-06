@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Клапан и лампа без пайки</title>
+<style>
+/* VOICE: workshop instruction card, calm and exact
+   IDEA: a wiring card taped next to the robot
+   PICTURE: robot silhouette with the cable route and 4 numbered joints
+   COLOUR/TYPE: white, ink, wire colours (orange, green) lead; Inter
+   LAYOUT: big picture first, then 4 joint cards, then 3 checks */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121417);--ink:light-dark(#16181b,#e9ebee);--mute:light-dark(#5d636b,#a3a9b1);--line:light-dark(#d9dde2,#30353b);--card:light-dark(#f5f6f8,#1b1e22);--or:#f07800;--gr:#1f9d3a;--warn:light-dark(#fde8e8,#3a1c1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Segoe UI,Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px);max-width:1100px;margin:0 auto}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.08;margin:0 0 6px;text-wrap:balance}
+h2{font-size:22px;margin:28px 0 10px}
+.sub{color:var(--mute);margin:0 0 14px}
+svg.pic{width:100%;height:auto;display:block;background:var(--card);border-radius:14px}
+svg text{font-family:Inter,Segoe UI,Arial,sans-serif;fill:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.c{background:var(--card);border-radius:12px;padding:14px}
+.c b.n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);margin-right:6px}
+.c h3{margin:0 0 6px;font-size:17px}.c p{margin:4px 0;font-size:15px}
+.or{color:var(--or);font-weight:700}.gr{color:var(--gr);font-weight:700}
+ol li{margin:6px 0}
+.warn{background:var(--warn);border-radius:10px;padding:10px 14px;margin-top:12px}
+.why{border-left:4px solid var(--gr);padding:6px 12px;margin:12px 0;background:var(--card);border-radius:0 8px 8px 0}
+</style></head><body>
+<div class="band">
+<h1>Клапан и UV-лампа от робота, без паяльника</h1>
+<p class="sub">Подключаем к колодке <b>на задней панели базы</b> (там уже стоит насос), а не к маленькому разъёму на руке.</p>
+
+<svg class="pic" viewBox="0 0 960 560" role="img" aria-label="Схема: колодка на базе робота, кабель по руке к клапану и лампе">
+  <!-- robot silhouette -->
+  <g fill="none" stroke="#9aa1aa" stroke-linecap="round">
+    <rect x="70" y="360" width="250" height="150" rx="14" fill="#c9ced4" stroke="#8a9199" stroke-width="2"/>
+    <path d="M195,360 L195,250" stroke-width="44"/>
+    <path d="M195,250 L330,110" stroke-width="34"/>
+    <path d="M330,110 L640,110" stroke-width="28"/>
+    <path d="M640,110 L640,190" stroke-width="22"/>
+  </g>
+  <circle cx="195" cy="250" r="26" fill="#b5bbc2"/><circle cx="330" cy="110" r="22" fill="#b5bbc2"/><circle cx="640" cy="110" r="18" fill="#b5bbc2"/>
+  <text x="90" y="530" font-size="14" fill="#5d636b">база робота (вид сзади)</text>
+
+  <!-- terminal block on base -->
+  <rect x="88" y="390" width="214" height="96" rx="6" fill="#2b2f34"/>
+  <g font-size="10" text-anchor="middle">
+    <text x="104" y="405" style="fill:#9aa1aa">24V</text><text x="122" y="405" style="fill:#7fb4ff">1</text><text x="140" y="405" style="fill:#7fb4ff">2</text><text x="158" y="405" style="fill:#fff;font-weight:700">3</text><text x="176" y="405" style="fill:#fff;font-weight:700">4</text><text x="194" y="405" style="fill:#7fb4ff">5</text><text x="212" y="405" style="fill:#7fb4ff">6</text><text x="230" y="405" style="fill:#7fb4ff">7</text><text x="248" y="405" style="fill:#7fb4ff">8</text><text x="270" y="405" style="fill:#9aa1aa">24V</text>
+    <text x="104" y="482" style="fill:#fff;font-weight:700">GND</text><text x="270" y="482" style="fill:#fff;font-weight:700">GND</text>
+  </g>
+  <g>
+    <rect x="96" y="410" width="16" height="16" fill="#555"/><rect x="114" y="410" width="16" height="16" fill="#3d7fe0"/><rect x="132" y="410" width="16" height="16" fill="#3d7fe0"/>
+    <rect x="150" y="410" width="16" height="16" fill="#f07800"/><rect x="168" y="410" width="16" height="16" fill="#1f9d3a"/>
+    <rect x="186" y="410" width="16" height="16" fill="#3d7fe0"/><rect x="204" y="410" width="16" height="16" fill="#3d7fe0"/><rect x="222" y="410" width="16" height="16" fill="#3d7fe0"/><rect x="240" y="410" width="16" height="16" fill="#3d7fe0"/><rect x="262" y="410" width="16" height="16" fill="#555"/>
+    <rect x="96" y="452" width="16" height="16" fill="#fff" stroke="#f07800" stroke-width="3"/>
+    <rect x="114" y="452" width="16" height="16" fill="#e07a3a"/><rect x="132" y="452" width="16" height="16" fill="#e07a3a"/><rect x="150" y="452" width="16" height="16" fill="#e07a3a"/><rect x="168" y="452" width="16" height="16" fill="#e07a3a"/><rect x="186" y="452" width="16" height="16" fill="#e07a3a"/><rect x="204" y="452" width="16" height="16" fill="#e07a3a"/><rect x="222" y="452" width="16" height="16" fill="#e07a3a"/><rect x="240" y="452" width="16" height="16" fill="#e07a3a"/>
+    <rect x="262" y="452" width="16" height="16" fill="#fff" stroke="#1f9d3a" stroke-width="3"/>
+  </g>
+  <text x="120" y="440" font-size="11" style="fill:#ccc">насос: DO1, DO2</text>
+
+  <!-- cable route: 4 wires out of block, up the arm -->
+  <g fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M158,410 L158,380 L330,340 L340,300" stroke="#f07800"/>
+    <path d="M176,410 L176,384 L334,346 L346,302" stroke="#1f9d3a"/>
+    <path d="M104,452 L84,452 L84,376 L326,334 L334,298" stroke="#f07800" stroke-dasharray="6 5"/>
+    <path d="M270,468 L310,468 L310,380 L338,352 L352,304" stroke="#1f9d3a" stroke-dasharray="6 5"/>
+  </g>
+  <!-- bundled cable along arm -->
+  <path d="M344,300 C380,270 300,240 250,215 L355,108 L620,96 C660,94 668,120 662,150 C690,180 610,190 660,200 L660,232" fill="none" stroke="#6b7178" stroke-width="9" stroke-linecap="round"/>
+  <path d="M344,300 C380,270 300,240 250,215 L355,108 L620,96 C660,94 668,120 662,150 C690,180 610,190 660,200 L660,232" fill="none" stroke="#c0c5cb" stroke-width="3" stroke-dasharray="2 14" stroke-linecap="round"/>
+  <!-- ties -->
+  <g stroke="#111" stroke-width="3"><line x1="420" y1="96" x2="420" y2="112"/><line x1="500" y1="92" x2="500" y2="108"/><line x1="580" y1="90" x2="580" y2="106"/><line x1="290" y1="150" x2="302" y2="162"/></g>
+
+  <!-- tool split -->
+  <g fill="none" stroke-width="4" stroke-linecap="round">
+    <path d="M656,232 L600,300" stroke="#f07800"/><path d="M662,232 L650,300" stroke="#f07800" stroke-dasharray="6 5"/>
+    <path d="M666,232 L770,300" stroke="#1f9d3a"/><path d="M672,232 L860,300" stroke="#1f9d3a" stroke-dasharray="6 5"/>
+  </g>
+  <!-- valve -->
+  <rect x="592" y="300" width="14" height="24" fill="#d9b44a" stroke="#555"/><rect x="642" y="300" width="14" height="24" fill="#d9b44a" stroke="#555"/>
+  <rect x="588" y="290" width="22" height="14" rx="3" fill="#2a6ad8"/><rect x="638" y="290" width="22" height="14" rx="3" fill="#2a6ad8"/>
+  <rect x="560" y="324" width="130" height="64" rx="10" fill="#2d2d2d"/>
+  <text x="625" y="352" font-size="14" text-anchor="middle" style="fill:#eee">клапан</text>
+  <text x="625" y="372" font-size="11" text-anchor="middle" style="fill:#bbb">полоска диода = +</text>
+  <!-- lamp with dupont -->
+  <rect x="762" y="298" width="16" height="22" rx="2" fill="#111"/><rect x="852" y="298" width="16" height="22" rx="2" fill="#111"/>
+  <rect x="762" y="322" width="16" height="16" rx="2" fill="#333"/><rect x="852" y="322" width="16" height="16" rx="2" fill="#333"/>
+  <path d="M770,338 L790,380" stroke="#c33" stroke-width="3"/><path d="M860,338 L840,380" stroke="#222" stroke-width="3"/>
+  <polygon points="815,360 826,384 852,384 832,400 840,426 815,411 790,426 798,400 778,384 804,384" fill="#d6d6d6" stroke="#666" stroke-width="2"/>
+  <circle cx="815" cy="396" r="8" fill="#7b3fe4"/>
+  <text x="815" y="450" font-size="14" text-anchor="middle">UV-лампа (резисторы уже на ней)</text>
+
+  <!-- callouts -->
+  <g font-size="15" font-weight="700" text-anchor="middle">
+    <circle cx="40" cy="430" r="16" fill="#16181b"/><text x="40" y="435" style="fill:#fff">1</text>
+    <circle cx="470" cy="70" r="16" fill="#16181b"/><text x="470" y="75" style="fill:#fff">2</text>
+    <circle cx="540" cy="296" r="16" fill="#16181b"/><text x="540" y="301" style="fill:#fff">3</text>
+    <circle cx="900" cy="320" r="16" fill="#16181b"/><text x="900" y="325" style="fill:#fff">4</text>
+  </g>
+  <g font-size="13">
+    <text x="20" y="352">втулки → колодка</text>
+    <text x="500" y="66">стяжки, петли у шарниров</text>
+    <text x="440" y="272">клеммы-«мамы»</text><text x="440" y="288">на лопатки</text>
+    <text x="830" y="282">перемычки Dupont</text>
+  </g>
+  <!-- legend -->
+  <g font-size="13">
+    <line x1="560" y1="480" x2="590" y2="480" stroke="#f07800" stroke-width="4"/><text x="598" y="485">клапан + → DO3</text>
+    <line x1="560" y1="504" x2="590" y2="504" stroke="#f07800" stroke-width="4" stroke-dasharray="6 5"/><text x="598" y="509">клапан − → GND (левый)</text>
+    <line x1="760" y1="480" x2="790" y2="480" stroke="#1f9d3a" stroke-width="4"/><text x="798" y="485">лампа + → DO4</text>
+    <line x1="760" y1="504" x2="790" y2="504" stroke="#1f9d3a" stroke-width="4" stroke-dasharray="6 5"/><text x="798" y="509">лампа − → GND (правый)</text>
+  </g>
+</svg>
+
+<h2>4 соединения, все руками</h2>
+<div class="grid">
+  <div class="c"><h3><b class="n">1</b>Колодка на базе</h3><p>На 4 конца кабеля надеть металлические <b>втулки</b> и сжать клещами. Вставить в окошки: <span class="or">DO3</span>, <span class="gr">DO4</span> и два <b>GND</b> в нижнем ряду по краям. Робот выключен.</p></div>
+  <div class="c"><h3><b class="n">2</b>Кабель по руке</h3><p>Кабель ~1,5 м (4 провода) вдоль трубок, <b>стяжка</b> каждые ~8 см. У каждого шарнира оставить петлю, чтобы рука свободно крутилась и не тянула провод.</p></div>
+  <div class="c"><h3><b class="n">3</b>Клапан</h3><p>На провода обжать <b>клеммы-«мамы»</b> (Faston, размер = ширина лопатки) и надеть на лопатки. <span class="or">Сплошной оранжевый</span> — на лопатку <b>у полоски диода</b>.</p></div>
+  <div class="c"><h3><b class="n">4</b>Лампа</h3><p>У лампы уже «папы» Dupont. Взять 2 <b>перемычки «мама-папа»</b>, «маму» надеть на лампу, «папу» отрезать и соединить с кабелем через <b>WAGO</b>. <span class="gr">Сплошной зелёный</span> — на <b>+ лампы</b>. Обмотать изолентой, чтобы не выскочило.</p></div>
+</div>
+
+<h2>3 проверки, только мультиметр</h2>
+<ol>
+<li><b>Лампа отдельно:</b> режим Ω, щупы на два конца цепочки резисторов (без светодиода). Должно быть <b>≈ 470 Ω</b>. Если показывает 4–5 Ω, резисторы спаяны пачкой, а не цепочкой: лампу не подключать.</li>
+<li><b>Кабель в колодке, на концах ничего нет</b> (концы разведены): включить робота, режим V DC, чёрный щуп на пунктирный провод, красный на сплошной.<br>
+<span class="or">оранжевый</span>: 0 В → <code>DO(3,1)</code> → ≈ 24 В → <code>DO(3,0)</code> → 0 В. <span class="gr">зелёный</span>: то же с <code>DO(4,…)</code>.<br>
+24 В всё время = провод попал в крайнее окошко 24V, переставить. −24 В = сплошной и пунктирный перепутаны.</li>
+<li><b>Выключить робота</b>, подключить клапан и лампу (шаги 3 и 4). Включить, очки 405 нм, лампа под крышкой. <code>DO(3,1)</code>: клапан щёлкает. <code>DO(4,1)</code>: на белой бумаге фиолетовое пятно.</li>
+</ol>
+
+<div class="why"><b>TENMA не нужен.</b> Лампу защищает проверка 1: при 470 Ω ток всего 44 мА. Клапан на 24 В уже включали 04.12 (37 мА). Проверка 2 показывает, что кабель стоит в правильных окошках, до того как что-то подключено.</div>
+
+<div class="warn"><b>Сначала спросить учителя:</b> «Можно клапан и UV в колодку на базе (DO3/DO4) вместо разъёма на руке?» И посмотреть, что DO3/DO4 на вашем роботе свободны. Лампа сама не гаснет: в скрипте выключение должно стоять в <code>finally</code>, а рядом должен быть человек у аварийной кнопки.</div>
+
+<h2>Что взять в лабе</h2>
+<p>Кабель с 4 проводами ~1,5 м (интернет-кабель подойдёт) · 4 втулки 0,25–0,5 мм² + клещи для них · 2 клеммы-«мамы» Faston под ширину лопатки + клещи · 2 перемычки Dupont «мама-папа» · 2 WAGO 221 · стяжки · изолента · мультиметр.</p>
+<p class="sub" style="font-size:13px">Колодка: MG400 Hardware Guide V2.3, рис. 6.3 (DO PNP 24 В, до 500 мА на канал, всего 2 А). Номер команды DO зависит от библиотеки (mg400-base / dobot_api) — проверить в коде лабы 1, где насос на DO1/DO2.</p>
+</div>
+</body></html>
