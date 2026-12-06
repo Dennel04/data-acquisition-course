@@ -11,8 +11,9 @@ Phases:
   2 safe       relay cable OUT, pump BLOWING      -> must stay at atmosphere
   3 powered    relay cable IN,  pump BLOWING, dispense 2000 ms -> pressure rises
 
-With --mg400-url the script first Connects mg400-base to the robot if needed (no Enable:
-the pump is only DO lines, arm motors stay off), then switches the pump through mg400-base
+With --mg400-url the script acquires exclusive access to the Atom USB port before
+contacting mg400-base. It connects the robot if needed (no Enable: the pump is only
+DO lines, arm motors stay off), then switches the pump through mg400-base
 (POST /api/pump, Lab 2 HttpPump reused, not copied): blow only while a phase records,
 off after every phase, on Ctrl+C and on any error. Team decision 05.12.2026 (Denys):
 automated pump use is allowed while an operator watches the bench -> --operator-present.
@@ -97,21 +98,21 @@ def main():
     if not 1.0 <= args.seconds <= 6.0:
         ap.error("--seconds 1..6 (pump on time per phase is limited)")
 
-    if args.mg400_url:
-        print("mg400-base:", ensure_connected(args.mg400_url, args.mg400_ip))
-    pump = HttpPump(args.mg400_url, transport=urllib.request.urlopen) if args.mg400_url else None
-    if pump:
-        pump.pump("off")
-
     out = LAB3 / "data" / f"safe_state_{datetime.now():%Y-%m-%d_%H%M%S}"
-    out.mkdir(parents=True)
     rows = []
-    try:
-        _run(args, pump, out, rows)
-    finally:
-        if pump:
-            pump.pump("off")
-            print("pump off")
+    with serial.Serial(args.port, 115200, timeout=0.2, exclusive=True) as ser:
+        if args.mg400_url:
+            print("mg400-base:", ensure_connected(args.mg400_url, args.mg400_ip))
+        pump = HttpPump(args.mg400_url, transport=urllib.request.urlopen) if args.mg400_url else None
+        try:
+            if pump:
+                pump.pump("off")
+            out.mkdir(parents=True)
+            _run(args, ser, pump, out, rows)
+        finally:
+            if pump:
+                pump.pump("off")
+                print("pump off")
     with open(out / "summary.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]) if rows else ["phase"])
         w.writeheader()
@@ -119,8 +120,8 @@ def main():
     print(f"\nSalvestatud: {out}")
 
 
-def _run(args, pump, out, rows):
-    with serial.Serial(args.port, 115200, timeout=0.2) as ser, open(out / "raw.jsonl", "w", encoding="utf-8") as raw:
+def _run(args, ser, pump, out, rows):
+    with open(out / "raw.jsonl", "w", encoding="utf-8") as raw:
         time.sleep(2.0)  # Atom restarts when the port opens
         ser.reset_input_buffer()
         ser.write(b'{"cmd":"stream","on":true}\n')

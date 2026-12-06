@@ -63,7 +63,7 @@ def main():
 
     out = LAB3 / "data" / f"pulse_series_{datetime.now():%Y-%m-%d_%H%M}"
     out.mkdir(parents=True, exist_ok=False)
-    with serial.Serial(args.port, 115200, timeout=0.2) as ser, \
+    with serial.Serial(args.port, 115200, timeout=0.2, exclusive=True) as ser, \
             open(out / "raw.jsonl", "w", encoding="utf-8") as raw, \
             open(out / "pulses.csv", "w", newline="", encoding="utf-8") as f:
         ser.reset_input_buffer()
